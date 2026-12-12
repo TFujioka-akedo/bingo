@@ -140,3 +140,57 @@ input {
 .share-hint { font-size: 24px; font-weight: 700; margin: 0; }
 .share-url { font-size: 20px; margin: 0; word-break: break-all; color: var(--primary); }
 .share-box button { min-width: 200px; }
+
+/* ---------- Card ---------- */
+.card-screen {
+  max-width: 560px; margin: 0 auto; padding: 16px;
+  display: flex; flex-direction: column; gap: 12px; align-items: center;
+}
+.card-top { text-align: center; }
+.card-no { font-size: 40px; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.card-status { min-height: 44px; text-align: center; }
+.card-status p { margin: 0; font-size: 28px; font-weight: 900; }
+.status-bingo { color: var(--accent); }
+.status-reach { color: #d97706; }
+.status-hint { font-size: 18px !important; font-weight: 400 !important; color: var(--muted); }
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  width: 100%;
+}
+.card-head { text-align: center; font-weight: 900; font-size: 28px; color: var(--accent); }
+.card-cell {
+  aspect-ratio: 1;
+  display: grid; place-items: center;
+  margin: 0; padding: 0;
+  border: 2px solid var(--cell-border);
+  border-radius: 10px;
+  background: var(--cell);
+  color: var(--fg);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* R15: at 375px wide each cell is at least 56px and numbers at least 24px */
+.card-grid.phone .card-cell { min-width: 56px; min-height: 56px; font-size: 28px; }
+.card-cell.free { font-size: 16px !important; letter-spacing: 0.05em; }
+.card-cell.open { background: var(--marked); color: var(--marked-fg); border-color: #e76f51; position: relative; }
+.card-grid.phone .card-cell.open::after {
+  content: ''; position: absolute; inset: 12%; border: 4px solid rgba(230, 57, 70, 0.75); border-radius: 999px;
+}
+.new-card { margin-top: 12px; }
+.celebration { background: rgba(29, 53, 87, 0.85); overflow: hidden; }
+.celebration-box { position: relative; text-align: center; color: #fff; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.celebration-title { font-size: min(28vw, 180px); font-weight: 900; margin: 0; line-height: 1; color: #ffd166; }
+.celebration-no { font-size: 24px; margin: 0; }
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti span {
+  position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px;
+  animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(720deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti span { animation: none; display: none; }
+}

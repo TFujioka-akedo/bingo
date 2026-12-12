@@ -19,7 +19,7 @@ spec: [spec.md](./spec.md) / 設計: [design.md](./design.md)
 - [x] T5 カードを くばる（AC9.1, AC9.2, AC9.3（手動））
   - テスト: QRコードのマス目が `#/card` のURLから作ったものと同じ
   - 実装: `src/components/QrCode.tsx`・`DrawScreen.tsx`
-- [ ] T6 スマホのカード（AC10.4, AC11.1, AC12.1, AC12.2, AC12.3, AC13.1〜AC13.5, AC14.1, AC14.2, AC15.1（手動））
+- [x] T6 スマホのカード（AC10.4, AC11.1, AC12.1, AC12.2, AC12.3, AC13.1〜AC13.5, AC14.1, AC14.2, AC15.1（手動））
   - テスト: `src/screens/CardScreen.test.tsx`
   - 実装: `src/screens/CardScreen.tsx`・`src/components/CardGrid.tsx`
 - [ ] T7 カードをたしかめる（AC16.1〜AC16.4）
