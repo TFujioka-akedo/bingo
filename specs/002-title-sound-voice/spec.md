@@ -1,7 +1,7 @@
 ---
 id: "002"
 title: "タイトルの入力・ドラムロールの音・数字だけの読み上げ"
-status: approved       # draft → approved → building → done / dropped
+status: building       # draft → approved → building → done / dropped
 size: M                # M: この1枚で完結 / L: design.md と tasks.md を持つ
 created: 2026-12-13
 approved: 2026-12-13
@@ -105,7 +105,34 @@ ticket:
 
 ## 方針
 
+- 保存は**キーを足すだけ**にする。いまの `bingo.draw`（`{ drawn }`）と `bingo.card`（`{ cardNo, marked }`）は形も読み方も変えない。足すのは `bingo.title`（司会のタイトル）・`bingo.cardTitle`（スマホが受け取ったタイトル）・`bingo.sound`（`{ on }`）の3つ。司会とスマホでキーを分けるのは、司会の端末で `#/card` を開いても「受け取ったことのない端末」として扱うため
+- 「こえで よむ」の入切は、001 の実装でもともと保存していない（開くたびに切）。この形を変えない
+- 読み方は `src/lib/speech.ts` の `speechText` を数字だけにする。タイトルの長さは文字（コードポイント）で数え、絵文字も1文字にする
+- ハッシュの `?` より後ろは画面の切り替えでは無視し、`#/card?t=…` もカードの画面にする。`t` は `URLSearchParams` で読み、React の文字として描く（HTML として入れない）
+- 音は `src/lib/sound.ts` の `sound`（`startRoll` / `stopRoll` / `hit`）にまとめ、テストではここを差し替える。Web Audio で、ドラムロールは短いノイズの連打を入れたバッファのくり返し、決まった音はノイズと高い音の減衰。全体の音量は控えめにし、コンプレッサーを通して音割れを防ぐ。`AudioContext` が無ければ何もしない
+- 読み上げは、「おと」が入なら決まった音から0.8秒後のタイマーで呼ぶ。画面を閉じたらタイマーを止める
+
 ## タスク
+
+- [ ] T1 数字だけの読み上げ（AC1.1, AC1.2, AC1.3, AC1.4（手動））
+  - テスト: `src/lib/speech.test.ts`・`DrawScreen.test.tsx`（001 の AC8.1 も「なな」に直す）
+  - 実装: `src/lib/speech.ts`
+- [ ] T2 タイトルの入力と保存（AC2.1, AC3.1〜AC3.5, AC4.1, AC4.2）と、いまの保存の形からの引き継ぎ
+  - テスト: `DrawScreen.test.tsx`・`src/lib/storage.test.ts`
+  - 実装: `src/lib/storage.ts`・`src/lib/title.ts`・`DrawScreen.tsx`・`src/text.ts`
+- [ ] T3 QRコードとカードの画面のタイトル（AC5.1〜AC5.4, AC6.1, AC6.2, AC5.5（手動））
+  - テスト: `DrawScreen.test.tsx`（001 の AC9.1 も直す）・`CardScreen.test.tsx`・`App.test.tsx`
+  - 実装: `App.tsx`・`DrawScreen.tsx`・`CardScreen.tsx`
+- [ ] T4 紙のカードのタイトル（AC7.1）
+  - テスト: `PrintScreen.test.tsx`
+  - 実装: `PrintScreen.tsx`
+- [ ] T5 ドラムロールと決まった音・「おと」の入切・読み上げの遅れ（AC8.1, AC8.2, AC9.1〜AC9.3, AC10.1, AC10.2, AC11.1, AC11.2, AC8.3（手動））
+  - テスト: `DrawScreen.test.tsx`・`src/lib/sound.test.ts`・`App.test.tsx`
+  - 実装: `src/lib/sound.ts`・`DrawScreen.tsx`
+- [ ] T6 README の当日の使い方に、タイトルの変え方と「おと」の入切を足す
+  - テスト: なし
+  - 実装: `README.md`
+- [ ] T7 `/spec-check` を通す
 
 ## 手動確認の記録
 
