@@ -242,3 +242,5 @@ input {
   .print-card-title { font-size: 12pt; }
   .print-card-title strong { font-size: 16pt; }
 }
+.toggle span { margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: #e5e7eb; color: var(--fg); font-size: 16px; }
+.toggle.on span { background: #2a9d8f; color: #fff; }

@@ -4,6 +4,7 @@ import { createRng } from '../lib/rng'
 import { loadDrawn, saveDrawn } from '../lib/storage'
 import { Confirm } from '../components/Confirm'
 import { QrCode } from '../components/QrCode'
+import { speaker, speechText } from '../lib/speech'
 import { text } from '../text'
 
 const ROLL_MS = 2000
@@ -19,6 +20,12 @@ export function DrawScreen() {
   const [rolling, setRolling] = useState<number | null>(null)
   const [asking, setAsking] = useState<'undo' | 'reset' | null>(null)
   const [sharing, setSharing] = useState(false)
+  // R8: voice starts off every time the screen opens (not saved).
+  const [voice, setVoice] = useState(false)
+  const voiceRef = useRef(voice)
+  useEffect(() => {
+    voiceRef.current = voice
+  }, [voice])
   const pending = useRef<number | null>(null)
   const timers = useRef<{ tick?: ReturnType<typeof setInterval>; done?: ReturnType<typeof setTimeout> }>({})
 
@@ -38,7 +45,9 @@ export function DrawScreen() {
     const n = pending.current
     pending.current = null
     setRolling(null)
-    if (n !== null) setDrawn((d) => (d.includes(n) ? d : [...d, n]))
+    if (n === null) return
+    setDrawn((d) => (d.includes(n) ? d : [...d, n]))
+    if (voiceRef.current) speaker.speak(speechText(n))
   }, [])
 
   const onDraw = () => {
@@ -129,6 +138,9 @@ export function DrawScreen() {
         </button>
         <button type="button" className="danger" onClick={() => setAsking('reset')} disabled={isRolling || drawn.length === 0}>
           {text.reset}
+        </button>
+        <button type="button" aria-pressed={voice} className={voice ? 'toggle on' : 'toggle'} onClick={() => setVoice((v) => !v)}>
+          {text.voice} <span aria-hidden="true">{voice ? text.voiceOn : text.voiceOff}</span>
         </button>
         <span className="spacer" />
         <button type="button" className="primary" onClick={() => setSharing(true)}>

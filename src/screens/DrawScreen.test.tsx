@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { DrawScreen } from './DrawScreen'
+import * as speech from '../lib/speech'
 import { advance, click, fixRandomTo, range, setDrawn } from '../test/helpers'
 
 const count = () => screen.getByTestId('drawn-count').textContent
@@ -185,5 +186,28 @@ describe('DrawScreen: share the card', () => {
     click('とじる')
     expect(screen.queryByTestId('qr')).toBeNull()
     expect(count()).toBe('2 / 75')
+  })
+})
+
+describe('DrawScreen: voice', () => {
+  it('[001/AC8.1] reads "ビーの なな" once when voice is on and 7 is drawn', () => {
+    const speak = vi.spyOn(speech.speaker, 'speak').mockImplementation(() => {})
+    fixRandomTo(7)
+    render(<DrawScreen />)
+    click('こえで よむ')
+    expect(screen.getByRole('button', { name: 'こえで よむ' })).toHaveAttribute('aria-pressed', 'true')
+    click('ひく')
+    advance(2000)
+    expect(speak).toHaveBeenCalledTimes(1)
+    expect(speak).toHaveBeenCalledWith('ビーの なな')
+  })
+
+  it('[001/AC8.2] does not read when the screen was just opened', () => {
+    const speak = vi.spyOn(speech.speaker, 'speak').mockImplementation(() => {})
+    render(<DrawScreen />)
+    expect(screen.getByRole('button', { name: 'こえで よむ' })).toHaveAttribute('aria-pressed', 'false')
+    click('ひく')
+    advance(2000)
+    expect(speak).not.toHaveBeenCalled()
   })
 })
