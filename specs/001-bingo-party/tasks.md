@@ -7,7 +7,7 @@ spec: [spec.md](./spec.md) / 設計: [design.md](./design.md)
 - [x] T1 骨組み: Vite・React・TypeScript・ESLint・Vitest、ハッシュの切り替え、文言のファイル（AC19.1）
   - テスト: `src/text.test.ts` で文言の漢字が小学校2年生までの一覧に入っていること
   - 実装: `package.json`・設定ファイル・`src/App.tsx`・`src/text.ts`
-- [ ] T2 純粋な関数: 種つき乱数・カード生成・リーチとビンゴ・抽選（AC10.1, AC10.2, AC10.3, AC1.3）
+- [x] T2 純粋な関数: 種つき乱数・カード生成・リーチとビンゴ・抽選（AC10.1, AC10.2, AC10.3, AC1.3）
   - テスト: `src/lib/*.test.ts`
   - 実装: `src/lib/rng.ts`・`card.ts`・`lines.ts`・`draw.ts`
 - [ ] T3 抽選の画面: ひく・演出・一覧・直前の5つ・ぜんぶ でました・読み込み直し（AC1.1, AC1.2, AC2.1, AC2.2, AC3.1, AC3.2, AC4.1, AC7.1, AC1.4（手動））
