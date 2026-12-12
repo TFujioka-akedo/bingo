@@ -129,7 +129,7 @@ ticket:
 - [x] T5 ドラムロールと決まった音・「おと」の入切・読み上げの遅れ（AC8.1, AC8.2, AC9.1〜AC9.3, AC10.1, AC10.2, AC11.1, AC11.2, AC8.3（手動））
   - テスト: `DrawScreen.test.tsx`・`src/lib/sound.test.ts`・`App.test.tsx`
   - 実装: `src/lib/sound.ts`・`DrawScreen.tsx`
-- [ ] T6 README の当日の使い方に、タイトルの変え方と「おと」の入切を足す
+- [x] T6 README の当日の使い方に、タイトルの変え方と「おと」の入切を足す
   - テスト: なし
   - 実装: `README.md`
 - [ ] T7 `/spec-check` を通す
