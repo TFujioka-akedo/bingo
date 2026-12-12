@@ -37,7 +37,7 @@ spec: [spec.md](./spec.md) / 設計: [design.md](./design.md)
 - [x] T11 CI・リリース・README・コマンドの記載
   - テスト: なし（CI で lint・型チェック・テスト・spec-trace・ビルドを走らせる）
   - 実装: `.github/workflows/ci.yml`・`deploy.yml`・`README.md`・`CLAUDE.md`・`.claude/skills/verify/SKILL.md`
-- [ ] T12 `/spec-check` を通す
+- [x] T12 `/spec-check` を通す
 
 ## 手動確認の記録
 
