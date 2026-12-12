@@ -4,7 +4,7 @@ spec: [spec.md](./spec.md) / 設計: [design.md](./design.md)
 
 上から順に進める。1タスク = 1コミット。各タスクはテストを先に書く。`[P]` は前のタスクと並行できるもの。
 
-- [ ] T1 骨組み: Vite・React・TypeScript・ESLint・Vitest、ハッシュの切り替え、文言のファイル（AC19.1）
+- [x] T1 骨組み: Vite・React・TypeScript・ESLint・Vitest、ハッシュの切り替え、文言のファイル（AC19.1）
   - テスト: `src/text.test.ts` で文言の漢字が小学校2年生までの一覧に入っていること
   - 実装: `package.json`・設定ファイル・`src/App.tsx`・`src/text.ts`
 - [ ] T2 純粋な関数: 種つき乱数・カード生成・リーチとビンゴ・抽選（AC10.1, AC10.2, AC10.3, AC1.3）

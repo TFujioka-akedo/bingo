@@ -1,0 +1,58 @@
+:root {
+  --bg: #fffaf0;
+  --fg: #1d1d1f;
+  --accent: #e63946;
+  --accent-fg: #ffffff;
+  --primary: #1d3557;
+  --primary-fg: #ffffff;
+  --muted: #6b7280;
+  --cell: #ffffff;
+  --cell-border: #d6d3d1;
+  --marked: #f4a261;
+  --marked-fg: #1d1d1f;
+  --drawn: #e63946;
+  --drawn-fg: #ffffff;
+  font-family: system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; background: var(--bg); }
+
+button {
+  font: inherit;
+  font-weight: 700;
+  min-height: 56px;
+  padding: 8px 20px;
+  border-radius: 14px;
+  border: 2px solid var(--primary);
+  background: #fff;
+  color: var(--primary);
+  font-size: 20px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.primary { background: var(--primary); color: var(--primary-fg); }
+button.danger { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+a.nav {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 12px;
+  color: var(--primary);
+  font-size: 18px;
+}
+
+input {
+  font: inherit;
+  font-size: 24px;
+  min-height: 56px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid var(--cell-border);
+  width: 8em;
+}
