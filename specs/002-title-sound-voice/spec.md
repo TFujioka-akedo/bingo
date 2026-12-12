@@ -114,7 +114,7 @@ ticket:
 
 ## タスク
 
-- [ ] T1 数字だけの読み上げ（AC1.1, AC1.2, AC1.3, AC1.4（手動））
+- [x] T1 数字だけの読み上げ（AC1.1, AC1.2, AC1.3, AC1.4（手動））
   - テスト: `src/lib/speech.test.ts`・`DrawScreen.test.tsx`（001 の AC8.1 も「なな」に直す）
   - 実装: `src/lib/speech.ts`
 - [ ] T2 タイトルの入力と保存（AC2.1, AC3.1〜AC3.5, AC4.1, AC4.2）と、いまの保存の形からの引き継ぎ

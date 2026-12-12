@@ -190,7 +190,7 @@ describe('DrawScreen: share the card', () => {
 })
 
 describe('DrawScreen: voice', () => {
-  it('[001/AC8.1] reads "ビーの なな" once when voice is on and 7 is drawn', () => {
+  it('[001/AC8.1] [002/AC1.1] reads only "なな" once when voice is on and 7 is drawn', () => {
     const speak = vi.spyOn(speech.speaker, 'speak').mockImplementation(() => {})
     fixRandomTo(7)
     render(<DrawScreen />)
@@ -199,7 +199,8 @@ describe('DrawScreen: voice', () => {
     click('ひく')
     advance(2000)
     expect(speak).toHaveBeenCalledTimes(1)
-    expect(speak).toHaveBeenCalledWith('ビーの なな')
+    expect(speak).toHaveBeenCalledWith('なな')
+    expect(speak.mock.calls[0]![0]).not.toContain('ビー')
   })
 
   it('[001/AC8.2] does not read when the screen was just opened', () => {
