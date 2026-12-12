@@ -166,9 +166,27 @@ describe('DrawScreen: share the card', () => {
     render(<DrawScreen />)
     click('カードを くばる')
     const url = screen.getByTestId('share-url').textContent ?? ''
-    expect(url).toMatch(/#\/card$/)
-    expect(url).toBe(`${window.location.origin}${window.location.pathname}#/card`)
+    expect(url).toContain('#/card')
+    expect(url.startsWith(`${window.location.origin}${window.location.pathname}#/card`)).toBe(true)
 
+    const expected = QRCode.create(url, { errorCorrectionLevel: 'M' }).modules
+    const { size, dark } = qrModules()
+    expect(size).toBe(expected.size)
+    for (let y = 0; y < expected.size; y++) {
+      for (let x = 0; x < expected.size; x++) {
+        expect(dark.has(`${x + 4},${y + 4}`)).toBe(Boolean(expected.get(y, x)))
+      }
+    }
+  })
+
+  it('[002/AC5.1] puts the title into the card URL and the QR code', async () => {
+    const QRCode = await import('qrcode')
+    localStorage.setItem('bingo.title', JSON.stringify({ title: 'アクシオ クリスマス ビンゴ' }))
+    render(<DrawScreen />)
+    click('カードを くばる')
+    const url = screen.getByTestId('share-url').textContent ?? ''
+    expect(url).toContain('#/card?t=')
+    expect(new URLSearchParams(url.split('?')[1]).get('t')).toBe('アクシオ クリスマス ビンゴ')
     const expected = QRCode.create(url, { errorCorrectionLevel: 'M' }).modules
     const { size, dark } = qrModules()
     expect(size).toBe(expected.size)

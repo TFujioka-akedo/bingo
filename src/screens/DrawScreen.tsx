@@ -12,8 +12,9 @@ const ROLL_MS = 2000
 const ROLL_TICK_MS = 80
 const RECENT = 5
 
-export function cardUrl(): string {
-  return `${window.location.origin}${window.location.pathname}#/card`
+/** URL of the phone card screen, carrying the current title (spec 002 R5). */
+export function cardUrl(title: string): string {
+  return `${window.location.origin}${window.location.pathname}#/card?t=${encodeURIComponent(title)}`
 }
 
 export function DrawScreen() {
@@ -197,10 +198,10 @@ export function DrawScreen() {
       {sharing && (
         <div className="overlay share" role="dialog" aria-modal="true" aria-label={text.share}>
           <div className="share-box">
-            <QrCode value={cardUrl()} label={text.share} />
+            <QrCode value={cardUrl(shownTitle)} label={text.share} />
             <p className="share-hint">{text.shareHint}</p>
             <p className="share-url" data-testid="share-url">
-              {cardUrl()}
+              {cardUrl(shownTitle)}
             </p>
             <button type="button" className="primary" onClick={() => setSharing(false)}>
               {text.close}

@@ -120,7 +120,7 @@ ticket:
 - [x] T2 タイトルの入力と保存（AC2.1, AC3.1〜AC3.5, AC4.1, AC4.2）と、いまの保存の形からの引き継ぎ
   - テスト: `DrawScreen.test.tsx`・`src/lib/storage.test.ts`
   - 実装: `src/lib/storage.ts`・`src/lib/title.ts`・`DrawScreen.tsx`・`src/text.ts`
-- [ ] T3 QRコードとカードの画面のタイトル（AC5.1〜AC5.4, AC6.1, AC6.2, AC5.5（手動））
+- [x] T3 QRコードとカードの画面のタイトル（AC5.1〜AC5.4, AC6.1, AC6.2, AC5.5（手動））
   - テスト: `DrawScreen.test.tsx`（001 の AC9.1 も直す）・`CardScreen.test.tsx`・`App.test.tsx`
   - 実装: `App.tsx`・`DrawScreen.tsx`・`CardScreen.tsx`
 - [ ] T4 紙のカードのタイトル（AC7.1）

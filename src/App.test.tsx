@@ -17,6 +17,7 @@ describe('routeFromHash', () => {
     expect(routeFromHash('#/print')).toBe('print')
     expect(routeFromHash('#/check')).toBe('check')
     expect(routeFromHash('#/unknown')).toBe('draw')
+    expect(routeFromHash('#/card?t=%E3%81%82')).toBe('card')
   })
 })
 

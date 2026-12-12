@@ -127,4 +127,48 @@ describe('CardScreen', () => {
     expect(cardNo()).toBe(12345)
     expect(openCells()).toEqual([0, 1, 2, 12])
   })
+
+  describe('title', () => {
+    const TITLE = 'アクシオ クリスマス ビンゴ'
+    const cardTitle = () => screen.getByTestId('card-title').textContent
+    const openWith = (t: string | null) => {
+      window.location.hash = t === null ? '#/card' : `#/card?t=${encodeURIComponent(t)}`
+    }
+
+    it('[002/AC5.2] shows the title from the URL', () => {
+      openWith(TITLE)
+      render(<CardScreen />)
+      expect(cardTitle()).toBe(TITLE)
+    })
+
+    it('[002/AC5.3] keeps the title, card number and cells when reopened without t', () => {
+      openWith(TITLE)
+      const first = render(<CardScreen />)
+      const before = { no: cardNo(), cells: cellNumbers() }
+      first.unmount()
+      openWith(null)
+      render(<CardScreen />)
+      expect(cardTitle()).toBe(TITLE)
+      expect({ no: cardNo(), cells: cellNumbers() }).toEqual(before)
+    })
+
+    it('[002/AC5.4] shows ビンゴたいかい on a phone that never got a title', () => {
+      openWith(null)
+      render(<CardScreen />)
+      expect(cardTitle()).toBe('ビンゴたいかい')
+    })
+
+    it('[002/AC6.1] shows HTML in the title as plain text', () => {
+      openWith('<b>ビンゴ</b>')
+      const { container } = render(<CardScreen />)
+      expect(cardTitle()).toBe('<b>ビンゴ</b>')
+      expect(container.querySelector('b')).toBeNull()
+    })
+
+    it('[002/AC6.2] uses only the first 30 characters of a long title', () => {
+      openWith('あ'.repeat(40))
+      render(<CardScreen />)
+      expect(cardTitle()).toBe('あ'.repeat(30))
+    })
+  })
 })

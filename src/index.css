@@ -249,3 +249,5 @@ input {
 .draw-title button.small { min-height: 56px; font-size: 16px; padding: 4px 14px; }
 .title-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 20px; }
 .title-form input { width: min(24em, 70vw); }
+.card-title { margin: 0 0 4px; font-size: 22px; font-weight: 800; color: var(--primary); overflow-wrap: anywhere; }
+.share-url { font-size: 14px; }
