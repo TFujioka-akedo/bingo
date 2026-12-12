@@ -79,7 +79,7 @@ input {
   justify-content: center;
   gap: 0.15em;
   /* R1: the letter and number take at least 40% of the screen height */
-  font-size: 44vh;
+  font-size: min(52vh, 28vw);
   line-height: 1;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
