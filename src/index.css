@@ -194,3 +194,19 @@ input {
 @media (prefers-reduced-motion: reduce) {
   .confetti span { animation: none; display: none; }
 }
+
+/* ---------- Check ---------- */
+.check-screen, .print-screen {
+  max-width: 640px; margin: 0 auto; padding: 16px;
+  display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center;
+}
+.check-screen h1, .print-screen h1 { font-size: 32px; margin: 8px 0; }
+.check-form, .print-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; font-size: 22px; }
+.error { color: var(--accent); font-size: 22px; font-weight: 700; margin: 0; }
+.check-result { width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.check-verdict { font-size: 36px; font-weight: 900; margin: 0; color: var(--primary); }
+.check-counts { font-size: 24px; margin: 0; }
+.check-no { margin: 0; font-size: 20px; }
+.card-grid.check { max-width: 480px; }
+.card-grid.check .card-cell { font-size: 26px; }
+.card-grid.check .card-cell.open { background: var(--drawn); color: var(--drawn-fg); border-color: var(--drawn); }

@@ -22,7 +22,7 @@ spec: [spec.md](./spec.md) / 設計: [design.md](./design.md)
 - [x] T6 スマホのカード（AC10.4, AC11.1, AC12.1, AC12.2, AC12.3, AC13.1〜AC13.5, AC14.1, AC14.2, AC15.1（手動））
   - テスト: `src/screens/CardScreen.test.tsx`
   - 実装: `src/screens/CardScreen.tsx`・`src/components/CardGrid.tsx`
-- [ ] T7 カードをたしかめる（AC16.1〜AC16.4）
+- [x] T7 カードをたしかめる（AC16.1〜AC16.4）
   - テスト: `src/screens/CheckScreen.test.tsx`
   - 実装: `src/screens/CheckScreen.tsx`
 - [ ] T8 紙のカード（AC17.1, AC17.2, AC17.3（手動））
