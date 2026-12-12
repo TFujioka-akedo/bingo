@@ -575,3 +575,75 @@ describe('DrawScreen: bingo celebration', () => {
     expect(count()).toBe('5 / 75')
   })
 })
+
+describe('DrawScreen: bingo fanfare and voice', () => {
+  const spyFanfare = () => vi.spyOn(sound, 'fanfare').mockImplementation(() => {})
+  const spySpeak = () => vi.spyOn(speech.speaker, 'speak').mockImplementation(() => {})
+
+  it('[003/AC7.1] plays the fanfare once when sound is on', () => {
+    const fanfare = spyFanfare()
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('ビンゴ！')
+    expect(fanfare).toHaveBeenCalledTimes(1)
+  })
+
+  it('[003/AC7.2] plays no fanfare when sound is off, but still celebrates', () => {
+    const fanfare = spyFanfare()
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('おと')
+    click('ビンゴ！')
+    expect(fanfare).not.toHaveBeenCalled()
+    expect(screen.getByTestId('draw-celebration')).toBeInTheDocument()
+  })
+
+  it('[003/AC8.1] reads ビンゴー 1.5 seconds after the fanfare when sound and voice are on', () => {
+    spyFanfare()
+    const speak = spySpeak()
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('こえで よむ')
+    click('ビンゴ！')
+    expect(speak).not.toHaveBeenCalled()
+    advance(1499)
+    expect(speak).not.toHaveBeenCalled()
+    advance(1)
+    expect(speak).toHaveBeenCalledTimes(1)
+    expect(speak).toHaveBeenCalledWith('ビンゴー')
+  })
+
+  it('[003/AC8.2] reads ビンゴー at once when sound is off', () => {
+    const speak = spySpeak()
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('おと')
+    click('こえで よむ')
+    click('ビンゴ！')
+    expect(speak).toHaveBeenCalledTimes(1)
+    expect(speak).toHaveBeenCalledWith('ビンゴー')
+  })
+
+  it('[003/AC8.3] does not read when まちがえた is pressed before the reading', () => {
+    spyFanfare()
+    const speak = spySpeak()
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('こえで よむ')
+    click('ビンゴ！')
+    advance(1000)
+    click('まちがえた')
+    advance(2000)
+    expect(speak).not.toHaveBeenCalled()
+  })
+
+  it('[003/AC8.4] does not read when voice is off', () => {
+    spyFanfare()
+    const speak = spySpeak()
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('ビンゴ！')
+    advance(5000)
+    expect(speak).not.toHaveBeenCalled()
+  })
+})

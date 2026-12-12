@@ -18,6 +18,8 @@ const VOICE_AFTER_HIT_MS = 800
 /** Bingo celebration (spec 003). */
 const MIN_DRAWN_FOR_BINGO = 4
 const CELEBRATION_MS = 5000
+/** Reading "ビンゴー" starts this long after the fanfare when sound is on (spec 003 R8). */
+const VOICE_AFTER_FANFARE_MS = 1500
 
 /** URL of the phone card screen, carrying the current title (spec 002 R5). */
 export function cardUrl(title: string): string {
@@ -144,6 +146,12 @@ export function DrawScreen() {
     setCelebrating(true)
     stopCelebrationTimers()
     celebrationTimers.current.close = setTimeout(closeCelebration, CELEBRATION_MS)
+    if (soundOn) sound.fanfare()
+    if (voice) {
+      const say = () => speaker.speak(text.bingoSpeech)
+      if (soundOn) celebrationTimers.current.voice = setTimeout(say, VOICE_AFTER_FANFARE_MS)
+      else say()
+    }
   }
 
   const decideTitle = (e: FormEvent) => {

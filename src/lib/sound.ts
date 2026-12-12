@@ -159,7 +159,48 @@ export const sound = {
       // ignore
     }
   },
+
+  /** Rising fanfare when the host announces a bingo (spec 003 R7). */
+  fanfare() {
+    const a = audio()
+    if (!a) return
+    try {
+      const now = a.ctx.currentTime
+      for (const n of FANFARE_NOTES) playNote(a.ctx, a.out, n.freq, now + n.at, n.len, 0.22)
+    } catch {
+      // ignore
+    }
+  },
 }
+
+/** Rising fanfare (C5 E5 G5 then a held C6), about 1.5 seconds (spec 003 R7). */
+export const FANFARE_NOTES: readonly { freq: number; at: number; len: number }[] = [
+  { freq: 523.25, at: 0, len: 0.14 },
+  { freq: 659.25, at: 0.15, len: 0.14 },
+  { freq: 783.99, at: 0.3, len: 0.14 },
+  { freq: 1046.5, at: 0.45, len: 1.05 },
+]
+
+function playNote(c: AudioContext, out: AudioNode, freq: number, start: number, len: number, peak: number) {
+  for (const [type, mult, gainMult] of [
+    ['triangle', 1, 1],
+    ['sine', 0.5, 0.6], // an octave below for body
+  ] as const) {
+    const osc = c.createOscillator()
+    osc.type = type
+    osc.frequency.value = freq * mult
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, start)
+    g.gain.exponentialRampToValueAtTime(peak * gainMult, start + 0.015)
+    g.gain.setValueAtTime(peak * gainMult, start + Math.max(0.02, len - 0.12))
+    g.gain.exponentialRampToValueAtTime(0.0001, start + len)
+    osc.connect(g)
+    g.connect(out)
+    osc.start(start)
+    osc.stop(start + len + 0.02)
+  }
+}
+
 
 /** For tests: forget the audio context so a new fake can be installed. */
 export function resetSoundForTest() {
