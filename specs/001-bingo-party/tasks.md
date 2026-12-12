@@ -10,7 +10,7 @@ spec: [spec.md](./spec.md) / 設計: [design.md](./design.md)
 - [x] T2 純粋な関数: 種つき乱数・カード生成・リーチとビンゴ・抽選（AC10.1, AC10.2, AC10.3, AC1.3）
   - テスト: `src/lib/*.test.ts`
   - 実装: `src/lib/rng.ts`・`card.ts`・`lines.ts`・`draw.ts`
-- [ ] T3 抽選の画面: ひく・演出・一覧・直前の5つ・ぜんぶ でました・読み込み直し（AC1.1, AC1.2, AC2.1, AC2.2, AC3.1, AC3.2, AC4.1, AC7.1, AC1.4（手動））
+- [x] T3 抽選の画面: ひく・演出・一覧・直前の5つ・ぜんぶ でました・読み込み直し（AC1.1, AC1.2, AC2.1, AC2.2, AC3.1, AC3.2, AC4.1, AC7.1, AC1.4（手動））
   - テスト: `src/screens/DrawScreen.test.tsx`
   - 実装: `src/screens/DrawScreen.tsx`・`src/lib/storage.ts`
 - [ ] T4 ひとつ もどす・さいしょから（AC5.1, AC5.2, AC5.3, AC6.1, AC6.2）

@@ -1,0 +1,105 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { DrawScreen } from './DrawScreen'
+import { advance, click, fixRandomTo, range, setDrawn } from '../test/helpers'
+
+const count = () => screen.getByTestId('drawn-count').textContent
+const letter = () => screen.getByTestId('current-letter').textContent
+const number = () => screen.getByTestId('current-number').textContent
+const recent = () => screen.getAllByTestId('recent-item').map((el) => el.textContent)
+const coloured = () =>
+  range(1, 75).filter((n) => screen.getByTestId(`board-${n}`).getAttribute('data-drawn') === 'true')
+
+beforeEach(() => {
+  vi.useFakeTimers()
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('DrawScreen: draw', () => {
+  it('[001/AC1.1] shows B and 7 and 1 / 75 after drawing with random fixed to 7', () => {
+    fixRandomTo(7)
+    render(<DrawScreen />)
+    click('ひく')
+    advance(2000)
+    expect(letter()).toBe('B')
+    expect(number()).toBe('7')
+    expect(count()).toBe('1 / 75')
+  })
+
+  it('[001/AC1.2] draws 75 when 1..74 are already drawn', () => {
+    setDrawn(range(1, 74))
+    render(<DrawScreen />)
+    click('ひく')
+    advance(2000)
+    expect(letter()).toBe('O')
+    expect(number()).toBe('75')
+    expect(count()).toBe('75 / 75')
+  })
+
+  it('[001/AC2.1] pressing again during the animation shows the result at once without drawing twice', () => {
+    fixRandomTo(7)
+    render(<DrawScreen />)
+    click('ひく')
+    advance(1000)
+    expect(count()).toBe('0 / 75')
+    click('ひく')
+    expect(count()).toBe('1 / 75')
+    expect(number()).toBe('7')
+    advance(3000)
+    expect(count()).toBe('1 / 75')
+  })
+
+  it('[001/AC2.2] keeps 0 / 75 until 2 seconds have passed', () => {
+    render(<DrawScreen />)
+    click('ひく')
+    advance(1999)
+    expect(count()).toBe('0 / 75')
+    advance(1)
+    expect(count()).toBe('1 / 75')
+  })
+
+  it('[001/AC3.1] colours drawn numbers and lists the recent ones newest first', () => {
+    setDrawn([7, 22, 41])
+    render(<DrawScreen />)
+    expect(coloured()).toEqual([7, 22, 41])
+    expect(count()).toBe('3 / 75')
+    expect(recent()).toEqual(['41', '22', '7'])
+  })
+
+  it('[001/AC3.2] shows only the last 5 numbers', () => {
+    setDrawn([7, 22, 41, 60, 75, 3])
+    render(<DrawScreen />)
+    expect(recent()).toEqual(['3', '75', '60', '41', '22'])
+  })
+
+  it('[001/AC4.1] disables draw and says all are drawn', () => {
+    setDrawn(range(1, 75))
+    render(<DrawScreen />)
+    expect(screen.getByRole('button', { name: 'ひく' })).toBeDisabled()
+    expect(screen.getByText('ぜんぶ でました')).toBeInTheDocument()
+  })
+
+  it('[001/AC7.1] restores the drawn numbers and their order after reloading', () => {
+    fixRandomTo(7)
+    const first = render(<DrawScreen />)
+    // Draw 7, 22, 41 in this order through the UI.
+    click('ひく')
+    advance(2000)
+    vi.spyOn(Math, 'random').mockReturnValue((21 - 0.5) / 74) // 22 is index 20 of the remaining 74
+    click('ひく')
+    advance(2000)
+    vi.spyOn(Math, 'random').mockReturnValue((39 - 0.5) / 73) // 41 is index 38 of the remaining 73
+    click('ひく')
+    advance(2000)
+    expect(recent()).toEqual(['41', '22', '7'])
+    first.unmount()
+
+    render(<DrawScreen />)
+    expect(count()).toBe('3 / 75')
+    expect(recent()).toEqual(['41', '22', '7'])
+    expect(letter()).toBe('N')
+    expect(number()).toBe('41')
+  })
+})

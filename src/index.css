@@ -56,3 +56,64 @@ input {
   border: 2px solid var(--cell-border);
   width: 8em;
 }
+
+/* ---------- Draw screen ---------- */
+.draw {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 60vh;
+}
+.ball {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.15em;
+  /* R1: the letter and number take at least 40% of the screen height */
+  font-size: 44vh;
+  line-height: 1;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+.ball-letter { font-size: 0.45em; color: var(--accent); }
+.ball.rolling { color: var(--muted); }
+.waiting { font-size: 32px; color: var(--muted); text-align: center; }
+.all-drawn { font-size: 40px; font-weight: 800; color: var(--accent); margin: 0; }
+.draw-button { font-size: 40px; min-width: 50%; min-height: 96px; border-radius: 24px; }
+.side { display: flex; flex-direction: column; gap: 12px; }
+.summary { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.label { display: block; font-size: 16px; color: var(--muted); }
+.count { margin: 0; }
+.count strong { font-size: 40px; font-variant-numeric: tabular-nums; }
+.recent ol { display: flex; gap: 8px; list-style: none; margin: 4px 0 0; padding: 0; }
+.recent li {
+  min-width: 52px; height: 52px; display: grid; place-items: center;
+  border-radius: 999px; background: var(--primary); color: #fff; font-size: 24px; font-weight: 800;
+}
+.recent li:first-child { background: var(--accent); }
+.board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.board-col { display: grid; gap: 4px; }
+.board-head { text-align: center; font-weight: 900; font-size: 24px; color: var(--accent); }
+.board-cell {
+  text-align: center; padding: 2px 0; border-radius: 8px; background: #fff;
+  border: 1px solid var(--cell-border); font-size: clamp(14px, 2.4vh, 22px); font-variant-numeric: tabular-nums;
+}
+.board-cell[data-drawn='true'] { background: var(--drawn); color: var(--drawn-fg); border-color: var(--drawn); font-weight: 800; }
+.tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tools .spacer { flex: 1; }
+
+@media (max-width: 800px) {
+  .draw { grid-template-columns: 1fr; }
+  .ball { font-size: 30vh; }
+  .stage { min-height: 50vh; }
+}

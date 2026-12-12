@@ -1,3 +1,119 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { LETTERS, TOTAL, letterOf, pickNext } from '../lib/draw'
+import { createRng } from '../lib/rng'
+import { loadDrawn, saveDrawn } from '../lib/storage'
+import { text } from '../text'
+
+const ROLL_MS = 2000
+const ROLL_TICK_MS = 80
+const RECENT = 5
+
 export function DrawScreen() {
-  return <main>Draw</main>
+  const [drawn, setDrawn] = useState<number[]>(() => loadDrawn())
+  const [rolling, setRolling] = useState<number | null>(null)
+  const pending = useRef<number | null>(null)
+  const timers = useRef<{ tick?: ReturnType<typeof setInterval>; done?: ReturnType<typeof setTimeout> }>({})
+
+  useEffect(() => {
+    saveDrawn(drawn)
+  }, [drawn])
+
+  const stopTimers = () => {
+    clearInterval(timers.current.tick)
+    clearTimeout(timers.current.done)
+    timers.current = {}
+  }
+  useEffect(() => stopTimers, [])
+
+  const finish = useCallback(() => {
+    stopTimers()
+    const n = pending.current
+    pending.current = null
+    setRolling(null)
+    if (n !== null) setDrawn((d) => (d.includes(n) ? d : [...d, n]))
+  }, [])
+
+  const onDraw = () => {
+    if (pending.current !== null) {
+      finish()
+      return
+    }
+    const n = pickNext(drawn)
+    if (n === null) return
+    pending.current = n
+    // A separate generator for the visual effect so it does not affect the real draw.
+    const visual = createRng(Date.now())
+    const randomFace = () => 1 + Math.floor(visual() * TOTAL)
+    setRolling(randomFace())
+    timers.current.tick = setInterval(() => setRolling(randomFace()), ROLL_TICK_MS)
+    timers.current.done = setTimeout(finish, ROLL_MS)
+  }
+
+  const isRolling = rolling !== null
+  const shown = rolling ?? drawn[drawn.length - 1] ?? null
+  const allDrawn = drawn.length >= TOTAL && !isRolling
+  const drawnSet = new Set(drawn)
+  const recent = drawn.slice(-RECENT).reverse()
+
+  return (
+    <main className="draw">
+      <section className="stage" aria-live="polite">
+        {shown === null ? (
+          <p className="waiting">{text.waiting}</p>
+        ) : (
+          <div className={`ball${isRolling ? ' rolling' : ''}`}>
+            <span className="ball-letter" data-testid="current-letter">
+              {letterOf(shown)}
+            </span>
+            <span className="ball-number" data-testid="current-number">
+              {shown}
+            </span>
+          </div>
+        )}
+        {allDrawn && <p className="all-drawn">{text.allDrawn}</p>}
+        <button type="button" className="primary draw-button" onClick={onDraw} disabled={allDrawn}>
+          {text.draw}
+        </button>
+      </section>
+
+      <aside className="side">
+        <div className="summary">
+          <p className="count">
+            <span className="label">{text.drawnCount}</span>
+            <strong data-testid="drawn-count">
+              {drawn.length} / {TOTAL}
+            </strong>
+          </p>
+          <div className="recent">
+            <span className="label">{text.recent}</span>
+            <ol>
+              {recent.map((n) => (
+                <li key={n} data-testid="recent-item">
+                  {n}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+
+        <div className="board" aria-label={text.board}>
+          {LETTERS.map((l, c) => (
+            <div className="board-col" key={l}>
+              <div className="board-head">{l}</div>
+              {Array.from({ length: 15 }, (_, i) => c * 15 + i + 1).map((n) => (
+                <div
+                  key={n}
+                  className="board-cell"
+                  data-testid={`board-${n}`}
+                  data-drawn={drawnSet.has(n) ? 'true' : 'false'}
+                >
+                  {n}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </aside>
+    </main>
+  )
 }
