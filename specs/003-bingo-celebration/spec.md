@@ -1,7 +1,7 @@
 ---
 id: "003"
 title: "ビンゴの人が出たときの演出"
-status: approved       # draft → approved → building → done / dropped
+status: building       # draft → approved → building → done / dropped
 size: M                # M: この1枚で完結 / L: design.md と tasks.md を持つ
 created: 2026-12-13
 approved: 2026-12-13
@@ -90,7 +90,24 @@ ticket:
 
 ## 方針
 
+- 保存は**キーを足すだけ**にする。ビンゴの人数は新しいキー `bingo.winners`（`{ count }`）に置き、無いときは0。`bingo.draw`・`bingo.title`・`bingo.sound`・`bingo.card`・`bingo.cardTitle` は形も読み方も変えない
+- 抽選の画面（`src/screens/DrawScreen.tsx`）に「ビンゴ！」のボタンと、画面いっぱいの演出を足す。紙ふぶきはスマホのカードの `Confetti` を使う。演出が出ている間は「ひく」「ひとつ もどす」「さいしょから」を押せなくする
+- 演出を自動で閉じる5秒のタイマーと、読み上げの1.5秒のタイマーは、「とじる」「まちがえた」と画面を閉じたときに止める
+- ファンファーレは `src/lib/sound.ts` に `fanfare()` として足す。ドラムロールと同じ出力（音量0.3とコンプレッサー）を通し、三角波の上がっていく4音（ド・ミ・ソ・高いド）で約1.5秒にする
+- 「ビンゴ ◯にん」は、出た数と直前の数字の並びに置く。「ビンゴ！」のボタンは下のボタンの列に足し、1280×800 で1画面に収める。抽選の数字の大きさ（`min(44vh, 25vw)`）は変えない
+
 ## タスク
+
+- [ ] T1 「ビンゴ！」のボタンと演出・人数の表示と保存（AC1.1, AC1.2, AC2.1〜AC2.3, AC3.1, AC3.2, AC4.1, AC4.2, AC5.1, AC5.2, AC6.1〜AC6.4, AC9.1, AC9.2, AC1.3（手動）, AC9.3（手動））
+  - テスト: `src/screens/DrawScreen.test.tsx`・`src/lib/storage.test.tsx`
+  - 実装: `src/lib/storage.ts`・`src/screens/DrawScreen.tsx`・`src/text.ts`・`src/index.css`
+- [ ] T2 ファンファーレと「ビンゴー」の読み上げ（AC7.1, AC7.2, AC8.1〜AC8.4, AC7.3（手動））
+  - テスト: `src/screens/DrawScreen.test.tsx`・`src/lib/sound.test.ts`
+  - 実装: `src/lib/sound.ts`・`DrawScreen.tsx`
+- [ ] T3 README の当日の使い方に「ビンゴ！」のボタンと「まちがえた」を足す
+  - テスト: なし
+  - 実装: `README.md`
+- [ ] T4 `/spec-check` を通す
 
 ## 手動確認の記録
 
