@@ -25,7 +25,7 @@ spec: [spec.md](./spec.md) / 設計: [design.md](./design.md)
 - [x] T7 カードをたしかめる（AC16.1〜AC16.4）
   - テスト: `src/screens/CheckScreen.test.tsx`
   - 実装: `src/screens/CheckScreen.tsx`
-- [ ] T8 紙のカード（AC17.1, AC17.2, AC17.3（手動））
+- [x] T8 紙のカード（AC17.1, AC17.2, AC17.3（手動））
   - テスト: `src/screens/PrintScreen.test.tsx`
   - 実装: `src/screens/PrintScreen.tsx`・印刷の CSS
 - [ ] T9 こえで よむ（AC8.1, AC8.2, AC8.3（手動））

@@ -210,3 +210,35 @@ input {
 .card-grid.check { max-width: 480px; }
 .card-grid.check .card-cell { font-size: 26px; }
 .card-grid.check .card-cell.open { background: var(--drawn); color: var(--drawn-fg); border-color: var(--drawn); }
+
+/* ---------- Print ---------- */
+.print-sheets { width: 100%; display: flex; flex-direction: column; gap: 16px; }
+.print-page {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  padding: 12px; background: #fff; border: 1px dashed var(--cell-border);
+}
+.print-card { border: 2px solid #000; border-radius: 8px; padding: 8px; }
+.print-card-title { margin: 0 0 6px; font-size: 16px; text-align: left; }
+.print-card-title strong { font-size: 20px; }
+.card-grid.paper { gap: 0; border: 2px solid #000; }
+.card-grid.paper .card-head { color: #000; font-size: 20px; border-bottom: 2px solid #000; }
+.card-grid.paper .card-cell { border-radius: 0; border: 1px solid #000; font-size: 22px; background: #fff; color: #000; }
+.card-grid.paper .card-cell.free { font-size: 12px !important; }
+
+@page { size: A4 portrait; margin: 10mm; }
+@media print {
+  html, body { background: #fff; }
+  .no-print, button, a.nav, input { display: none !important; }
+  .print-screen { max-width: none; padding: 0; display: block; }
+  .print-sheets { gap: 0; display: block; }
+  .print-page {
+    border: none; padding: 0; gap: 8mm;
+    height: 276mm; grid-template-rows: 1fr 1fr; align-content: stretch;
+    break-after: page; page-break-after: always; break-inside: avoid;
+  }
+  .print-page:last-child { break-after: auto; page-break-after: auto; }
+  .print-card { break-inside: avoid; display: flex; flex-direction: column; justify-content: center; }
+  .card-grid.paper .card-cell { font-size: 26pt; }
+  .print-card-title { font-size: 12pt; }
+  .print-card-title strong { font-size: 16pt; }
+}
