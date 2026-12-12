@@ -34,7 +34,7 @@ spec: [spec.md](./spec.md) / 設計: [design.md](./design.md)
 - [x] T10 通信しない（AC18.1, AC18.2（手動）, AC19.2（手動））
   - テスト: `src/App.test.tsx` で全画面を操作して `fetch`・`XMLHttpRequest` の呼び出しが0回
   - 実装: なし（確かめるだけ）
-- [ ] T11 CI・リリース・README・コマンドの記載
+- [x] T11 CI・リリース・README・コマンドの記載
   - テスト: なし（CI で lint・型チェック・テスト・spec-trace・ビルドを走らせる）
   - 実装: `.github/workflows/ci.yml`・`deploy.yml`・`README.md`・`CLAUDE.md`・`.claude/skills/verify/SKILL.md`
 - [ ] T12 `/spec-check` を通す
