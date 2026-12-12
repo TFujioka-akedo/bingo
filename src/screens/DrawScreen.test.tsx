@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { DrawScreen } from './DrawScreen'
 import * as speech from '../lib/speech'
+import { sound } from '../lib/sound'
 import { advance, click, fixRandomTo, range, setDrawn } from '../test/helpers'
 
 const count = () => screen.getByTestId('drawn-count').textContent
@@ -216,6 +217,7 @@ describe('DrawScreen: voice', () => {
     expect(screen.getByRole('button', { name: 'こえで よむ' })).toHaveAttribute('aria-pressed', 'true')
     click('ひく')
     advance(2000)
+    advance(800) // sound is on by default, so reading starts 0.8s after the result (spec 002 R10)
     expect(speak).toHaveBeenCalledTimes(1)
     expect(speak).toHaveBeenCalledWith('なな')
     expect(speak.mock.calls[0]![0]).not.toContain('ビー')
@@ -226,7 +228,7 @@ describe('DrawScreen: voice', () => {
     render(<DrawScreen />)
     expect(screen.getByRole('button', { name: 'こえで よむ' })).toHaveAttribute('aria-pressed', 'false')
     click('ひく')
-    advance(2000)
+    advance(3000)
     expect(speak).not.toHaveBeenCalled()
   })
 })
@@ -303,5 +305,107 @@ describe('DrawScreen: title', () => {
     click('はい')
     expect(count()).toBe('0 / 75')
     expect(title()).toBe('アクシオ クリスマス ビンゴ')
+  })
+})
+
+describe('DrawScreen: sound', () => {
+  const spySound = () => ({
+    start: vi.spyOn(sound, 'startRoll').mockImplementation(() => {}),
+    stop: vi.spyOn(sound, 'stopRoll').mockImplementation(() => {}),
+    hit: vi.spyOn(sound, 'hit').mockImplementation(() => {}),
+  })
+  const soundButton = () => screen.getByRole('button', { name: 'おと' })
+
+  it('[002/AC8.1] plays the roll for 2 seconds, then stops it and plays the hit, in this order', () => {
+    const s = spySound()
+    render(<DrawScreen />)
+    click('ひく')
+    expect(s.start).toHaveBeenCalledTimes(1)
+    expect(s.stop).not.toHaveBeenCalled()
+    advance(1999)
+    expect(s.hit).not.toHaveBeenCalled()
+    advance(1)
+    expect(s.stop).toHaveBeenCalledTimes(1)
+    expect(s.hit).toHaveBeenCalledTimes(1)
+    const order = [s.start, s.stop, s.hit].map((m) => m.mock.invocationCallOrder[0]!)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+  })
+
+  it('[002/AC8.2] pressing again stops the roll and plays the hit once at that moment', () => {
+    const s = spySound()
+    render(<DrawScreen />)
+    click('ひく')
+    advance(1000)
+    click('ひく')
+    expect(s.stop).toHaveBeenCalledTimes(1)
+    expect(s.hit).toHaveBeenCalledTimes(1)
+    advance(2000)
+    expect(s.stop).toHaveBeenCalledTimes(1)
+    expect(s.hit).toHaveBeenCalledTimes(1)
+  })
+
+  it('[002/AC9.1] sound is on when first opened', () => {
+    render(<DrawScreen />)
+    expect(soundButton()).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('[002/AC9.2] plays nothing when sound is off', () => {
+    const s = spySound()
+    render(<DrawScreen />)
+    click('おと')
+    click('ひく')
+    advance(2000)
+    expect(s.start).not.toHaveBeenCalled()
+    expect(s.stop).not.toHaveBeenCalled()
+    expect(s.hit).not.toHaveBeenCalled()
+    expect(count()).toBe('1 / 75')
+  })
+
+  it('[002/AC9.3] keeps sound off after reloading', () => {
+    const first = render(<DrawScreen />)
+    click('おと')
+    first.unmount()
+    render(<DrawScreen />)
+    expect(soundButton()).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('[002/AC10.1] starts reading 0.8 seconds after the hit when sound and voice are on', () => {
+    const s = spySound()
+    const speak = vi.spyOn(speech.speaker, 'speak').mockImplementation(() => {})
+    fixRandomTo(7)
+    render(<DrawScreen />)
+    click('こえで よむ')
+    click('ひく')
+    advance(2000)
+    expect(s.hit).toHaveBeenCalledTimes(1)
+    expect(speak).not.toHaveBeenCalled()
+    advance(799)
+    expect(speak).not.toHaveBeenCalled()
+    advance(1)
+    expect(speak).toHaveBeenCalledTimes(1)
+    expect(speak).toHaveBeenCalledWith('なな')
+  })
+
+  it('[002/AC10.2] reads at once when sound is off', () => {
+    const speak = vi.spyOn(speech.speaker, 'speak').mockImplementation(() => {})
+    fixRandomTo(7)
+    render(<DrawScreen />)
+    click('おと')
+    click('こえで よむ')
+    click('ひく')
+    advance(2000)
+    expect(speak).toHaveBeenCalledTimes(1)
+    expect(speak).toHaveBeenCalledWith('なな')
+  })
+
+  it('[002/AC11.1] draws without errors when AudioContext is missing', () => {
+    vi.stubGlobal('AudioContext', undefined)
+    vi.stubGlobal('webkitAudioContext', undefined)
+    render(<DrawScreen />)
+    expect(soundButton()).toHaveAttribute('aria-pressed', 'true')
+    click('ひく')
+    advance(2000)
+    expect(count()).toBe('1 / 75')
+    vi.unstubAllGlobals()
   })
 })

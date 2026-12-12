@@ -77,4 +77,34 @@ describe('App without network', () => {
     expect(xhrOpen).toHaveBeenCalledTimes(0)
     vi.unstubAllGlobals()
   })
+
+  it('[002/AC11.2] makes no network calls with sound on, and the repository has no sound files', async () => {
+    const fetchSpy = vi.fn(() => Promise.reject(new Error('network is not allowed')))
+    vi.stubGlobal('fetch', fetchSpy)
+    const xhrOpen = vi.spyOn(XMLHttpRequest.prototype, 'open')
+    render(<App />)
+    expect(screen.getByRole('button', { name: 'おと' })).toHaveAttribute('aria-pressed', 'true')
+    for (let i = 0; i < 3; i++) {
+      click('ひく')
+      advance(2000)
+    }
+    advance(1000)
+    expect(fetchSpy).toHaveBeenCalledTimes(0)
+    expect(xhrOpen).toHaveBeenCalledTimes(0)
+    vi.unstubAllGlobals()
+
+    const { readdirSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const skip = new Set(['node_modules', '.git', 'dist', 'coverage'])
+    const found: string[] = []
+    const walk = (dir: string) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        if (e.isDirectory()) {
+          if (!skip.has(e.name)) walk(join(dir, e.name))
+        } else if (/\.(mp3|wav|ogg)$/i.test(e.name)) found.push(join(dir, e.name))
+      }
+    }
+    walk(process.cwd())
+    expect(found).toEqual([])
+  })
 })

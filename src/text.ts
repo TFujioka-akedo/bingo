@@ -19,6 +19,7 @@ export const text = {
   undoConfirm: 'さいごに でた すうじを ひとつ もどしますか？',
   reset: 'さいしょから',
   resetConfirm: 'でた すうじを ぜんぶ けして、さいしょから はじめますか？',
+  sound: 'おと',
   voice: 'こえで よむ',
   voiceOn: 'オン',
   voiceOff: 'オフ',

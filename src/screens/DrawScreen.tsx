@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { LETTERS, TOTAL, letterOf, pickNext } from '../lib/draw'
 import { createRng } from '../lib/rng'
-import { loadDrawn, loadTitle, saveDrawn, saveTitle } from '../lib/storage'
+import { loadDrawn, loadSound, loadTitle, saveDrawn, saveSound, saveTitle } from '../lib/storage'
+import { sound } from '../lib/sound'
 import { limitTitle, normalizeTitle } from '../lib/title'
 import { Confirm } from '../components/Confirm'
 import { QrCode } from '../components/QrCode'
@@ -11,6 +12,8 @@ import { text } from '../text'
 const ROLL_MS = 2000
 const ROLL_TICK_MS = 80
 const RECENT = 5
+/** Reading starts this long after the hit sound when sound is on (spec 002 R10). */
+const VOICE_AFTER_HIT_MS = 800
 
 /** URL of the phone card screen, carrying the current title (spec 002 R5). */
 export function cardUrl(title: string): string {
@@ -30,6 +33,15 @@ export function DrawScreen() {
   useEffect(() => {
     voiceRef.current = voice
   }, [voice])
+  const [soundOn, setSoundOn] = useState(() => loadSound())
+  const soundRef = useRef(soundOn)
+  useEffect(() => {
+    soundRef.current = soundOn
+    saveSound(soundOn)
+  }, [soundOn])
+  // True while a drum roll is playing, so it is always stopped exactly once.
+  const rollPlaying = useRef(false)
+  const voiceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const pending = useRef<number | null>(null)
   const timers = useRef<{ tick?: ReturnType<typeof setInterval>; done?: ReturnType<typeof setTimeout> }>({})
 
@@ -42,7 +54,17 @@ export function DrawScreen() {
     clearTimeout(timers.current.done)
     timers.current = {}
   }
-  useEffect(() => stopTimers, [])
+  useEffect(
+    () => () => {
+      stopTimers()
+      clearTimeout(voiceTimer.current)
+      if (rollPlaying.current) {
+        rollPlaying.current = false
+        sound.stopRoll()
+      }
+    },
+    [],
+  )
 
   const finish = useCallback(() => {
     stopTimers()
@@ -51,7 +73,18 @@ export function DrawScreen() {
     setRolling(null)
     if (n === null) return
     setDrawn((d) => (d.includes(n) ? d : [...d, n]))
-    if (voiceRef.current) speaker.speak(speechText(n))
+    const withSound = soundRef.current
+    if (rollPlaying.current) {
+      rollPlaying.current = false
+      sound.stopRoll()
+    }
+    if (withSound) sound.hit()
+    if (voiceRef.current) {
+      const say = () => speaker.speak(speechText(n))
+      clearTimeout(voiceTimer.current)
+      if (withSound) voiceTimer.current = setTimeout(say, VOICE_AFTER_HIT_MS)
+      else say()
+    }
   }, [])
 
   const onDraw = () => {
@@ -62,6 +95,10 @@ export function DrawScreen() {
     const n = pickNext(drawn)
     if (n === null) return
     pending.current = n
+    if (soundRef.current) {
+      rollPlaying.current = true
+      sound.startRoll()
+    }
     // A separate generator for the visual effect so it does not affect the real draw.
     const visual = createRng(Date.now())
     const randomFace = () => 1 + Math.floor(visual() * TOTAL)
@@ -179,6 +216,20 @@ export function DrawScreen() {
         </button>
         <button type="button" className="danger" onClick={() => setAsking('reset')} disabled={isRolling || drawn.length === 0}>
           {text.reset}
+        </button>
+        <button
+          type="button"
+          aria-pressed={soundOn}
+          className={soundOn ? 'toggle on' : 'toggle'}
+          onClick={() => {
+            if (soundOn && rollPlaying.current) {
+              rollPlaying.current = false
+              sound.stopRoll()
+            }
+            setSoundOn(!soundOn)
+          }}
+        >
+          {text.sound} <span aria-hidden="true">{soundOn ? text.voiceOn : text.voiceOff}</span>
         </button>
         <button type="button" aria-pressed={voice} className={voice ? 'toggle on' : 'toggle'} onClick={() => setVoice((v) => !v)}>
           {text.voice} <span aria-hidden="true">{voice ? text.voiceOn : text.voiceOff}</span>
