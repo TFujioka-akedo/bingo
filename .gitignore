@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+.claude/settings.local.json
+*.bak-*
+.DS_Store
+.env*
