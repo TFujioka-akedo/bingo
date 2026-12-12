@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { LETTERS, TOTAL, letterOf, pickNext } from '../lib/draw'
 import { createRng } from '../lib/rng'
-import { loadDrawn, loadSound, loadTitle, saveDrawn, saveSound, saveTitle } from '../lib/storage'
+import { loadDrawn, loadSound, loadTitle, loadWinners, saveDrawn, saveSound, saveTitle, saveWinners } from '../lib/storage'
+import { Confetti } from '../components/Confetti'
 import { sound } from '../lib/sound'
 import { limitTitle, normalizeTitle } from '../lib/title'
 import { Confirm } from '../components/Confirm'
@@ -14,6 +15,9 @@ const ROLL_TICK_MS = 80
 const RECENT = 5
 /** Reading starts this long after the hit sound when sound is on (spec 002 R10). */
 const VOICE_AFTER_HIT_MS = 800
+/** Bingo celebration (spec 003). */
+const MIN_DRAWN_FOR_BINGO = 4
+const CELEBRATION_MS = 5000
 
 /** URL of the phone card screen, carrying the current title (spec 002 R5). */
 export function cardUrl(title: string): string {
@@ -27,6 +31,22 @@ export function DrawScreen() {
   const [sharing, setSharing] = useState(false)
   const [title, setTitle] = useState(() => loadTitle())
   const [titleDraft, setTitleDraft] = useState<string | null>(null)
+  const [winners, setWinners] = useState(() => loadWinners())
+  const [celebrating, setCelebrating] = useState(false)
+  const celebrationTimers = useRef<{ close?: ReturnType<typeof setTimeout>; voice?: ReturnType<typeof setTimeout> }>({})
+  const changeWinners = (next: number) => {
+    setWinners(next)
+    saveWinners(next)
+  }
+  const stopCelebrationTimers = () => {
+    clearTimeout(celebrationTimers.current.close)
+    clearTimeout(celebrationTimers.current.voice)
+    celebrationTimers.current = {}
+  }
+  const closeCelebration = () => {
+    stopCelebrationTimers()
+    setCelebrating(false)
+  }
   // R8: voice starts off every time the screen opens (not saved).
   const [voice, setVoice] = useState(false)
   const voiceRef = useRef(voice)
@@ -58,6 +78,7 @@ export function DrawScreen() {
     () => () => {
       stopTimers()
       clearTimeout(voiceTimer.current)
+      stopCelebrationTimers()
       if (rollPlaying.current) {
         rollPlaying.current = false
         sound.stopRoll()
@@ -115,6 +136,15 @@ export function DrawScreen() {
   const recent = drawn.slice(-RECENT).reverse()
 
   const shownTitle = title || text.titleDefault
+  const canBingo = drawn.length >= MIN_DRAWN_FOR_BINGO && !isRolling && !celebrating
+
+  const onBingo = () => {
+    if (!canBingo) return
+    changeWinners(winners + 1)
+    setCelebrating(true)
+    stopCelebrationTimers()
+    celebrationTimers.current.close = setTimeout(closeCelebration, CELEBRATION_MS)
+  }
 
   const decideTitle = (e: FormEvent) => {
     e.preventDefault()
@@ -176,7 +206,7 @@ export function DrawScreen() {
           </div>
         )}
         {allDrawn && <p className="all-drawn">{text.allDrawn}</p>}
-        <button type="button" className="primary draw-button" onClick={onDraw} disabled={allDrawn}>
+        <button type="button" className="primary draw-button" onClick={onDraw} disabled={allDrawn || celebrating}>
           {text.draw}
         </button>
       </section>
@@ -189,6 +219,11 @@ export function DrawScreen() {
               {drawn.length} / {TOTAL}
             </strong>
           </p>
+          {winners > 0 && (
+            <p className="winners" data-testid="winners">
+              {text.winners(winners)}
+            </p>
+          )}
           <div className="recent">
             <span className="label">{text.recent}</span>
             <ol>
@@ -221,10 +256,10 @@ export function DrawScreen() {
       </aside>
 
       <nav className="tools">
-        <button type="button" onClick={() => setAsking('undo')} disabled={isRolling || drawn.length === 0}>
+        <button type="button" onClick={() => setAsking('undo')} disabled={isRolling || celebrating || drawn.length === 0}>
           {text.undo}
         </button>
-        <button type="button" className="danger" onClick={() => setAsking('reset')} disabled={isRolling || drawn.length === 0}>
+        <button type="button" className="danger" onClick={() => setAsking('reset')} disabled={isRolling || celebrating || drawn.length === 0}>
           {text.reset}
         </button>
         <button
@@ -245,6 +280,9 @@ export function DrawScreen() {
           {text.voice} <span aria-hidden="true">{voice ? text.voiceOn : text.voiceOff}</span>
         </button>
         <span className="spacer" />
+        <button type="button" className="bingo-button" onClick={onBingo} disabled={!canBingo}>
+          {text.bingoButton}
+        </button>
         <button type="button" className="primary" onClick={() => setSharing(true)}>
           {text.share}
         </button>
@@ -261,6 +299,32 @@ export function DrawScreen() {
             <button type="button" className="primary" onClick={() => setSharing(false)}>
               {text.close}
             </button>
+          </div>
+        </div>
+      )}
+
+      {celebrating && (
+        <div className="overlay celebration" role="dialog" aria-modal="true" data-testid="draw-celebration">
+          <Confetti />
+          <div className="celebration-box">
+            <p className="celebration-title draw">{text.bingoCelebration}</p>
+            <p className="celebration-winner" data-testid="winner-no">
+              {text.winnerNo(winners)}
+            </p>
+            <div className="dialog-buttons">
+              <button type="button" className="primary" onClick={closeCelebration}>
+                {text.close}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  changeWinners(Math.max(0, winners - 1))
+                  closeCelebration()
+                }}
+              >
+                {text.mistake}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -282,6 +346,7 @@ export function DrawScreen() {
           onYes={() => {
             clearTimeout(voiceTimer.current)
             setDrawn([])
+            changeWinners(0)
             setAsking(null)
           }}
           onNo={() => setAsking(null)}

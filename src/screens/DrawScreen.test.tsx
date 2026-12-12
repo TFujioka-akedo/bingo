@@ -421,3 +421,157 @@ describe('DrawScreen: sound', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('DrawScreen: bingo celebration', () => {
+  const setWinners = (count: number) => localStorage.setItem('bingo.winners', JSON.stringify({ count }))
+  const bingoButton = () => screen.getByRole('button', { name: 'ビンゴ！' })
+  const celebration = () => screen.queryByTestId('draw-celebration')
+  const winnersBadge = () => screen.queryByTestId('winners')
+
+  it('[003/AC1.1] shows ビンゴー！ and 1にんめ！ with confetti', () => {
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('ビンゴ！')
+    expect(celebration()).toHaveTextContent('ビンゴー！')
+    expect(screen.getByTestId('winner-no').textContent).toBe('1にんめ！')
+    expect(celebration()!.querySelector('.confetti')).not.toBeNull()
+  })
+
+  it('[003/AC1.2] the next press shows 2にんめ！', () => {
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('ビンゴ！')
+    click('とじる')
+    click('ビンゴ！')
+    expect(celebration()).toHaveTextContent('ビンゴー！')
+    expect(screen.getByTestId('winner-no').textContent).toBe('2にんめ！')
+  })
+
+  it('[003/AC2.1] cannot press with only 3 numbers drawn', () => {
+    setDrawn([7, 22, 41])
+    render(<DrawScreen />)
+    expect(bingoButton()).toBeDisabled()
+  })
+
+  it('[003/AC2.2] can press with 4 numbers drawn', () => {
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    expect(bingoButton()).toBeEnabled()
+  })
+
+  it('[003/AC2.3] cannot press during the draw animation', () => {
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('ひく')
+    advance(1000)
+    expect(bingoButton()).toBeDisabled()
+    advance(1000)
+    expect(bingoButton()).toBeEnabled()
+  })
+
+  it('[003/AC3.1] closes by itself after 5 seconds and keeps the counts', () => {
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('ビンゴ！')
+    advance(4900)
+    expect(celebration()).not.toBeNull()
+    advance(100)
+    expect(celebration()).toBeNull()
+    expect(winnersBadge()?.textContent).toBe('ビンゴ 1にん')
+    expect(count()).toBe('4 / 75')
+  })
+
+  it('[003/AC3.2] closes at once with とじる', () => {
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('ビンゴ！')
+    click('とじる')
+    expect(celebration()).toBeNull()
+    expect(winnersBadge()?.textContent).toBe('ビンゴ 1にん')
+  })
+
+  it('[003/AC4.1] まちがえた takes one back (2 -> 1)', () => {
+    setDrawn([7, 22, 41, 60])
+    setWinners(1)
+    render(<DrawScreen />)
+    click('ビンゴ！')
+    expect(screen.getByTestId('winner-no').textContent).toBe('2にんめ！')
+    click('まちがえた')
+    expect(celebration()).toBeNull()
+    expect(winnersBadge()?.textContent).toBe('ビンゴ 1にん')
+  })
+
+  it('[003/AC4.2] まちがえた on the first one hides the count', () => {
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('ビンゴ！')
+    click('まちがえた')
+    expect(celebration()).toBeNull()
+    expect(winnersBadge()).toBeNull()
+  })
+
+  it('[003/AC5.1] shows no count when nobody has bingo', () => {
+    render(<DrawScreen />)
+    expect(winnersBadge()).toBeNull()
+  })
+
+  it('[003/AC5.2] shows ビンゴ 3にん', () => {
+    setWinners(3)
+    render(<DrawScreen />)
+    expect(winnersBadge()?.textContent).toBe('ビンゴ 3にん')
+  })
+
+  it('[003/AC6.1] keeps the count after reloading', () => {
+    setDrawn([7, 22, 41, 60, 75])
+    setWinners(2)
+    render(<DrawScreen />).unmount()
+    render(<DrawScreen />)
+    expect(winnersBadge()?.textContent).toBe('ビンゴ 2にん')
+    expect(count()).toBe('5 / 75')
+  })
+
+  it('[003/AC6.2] reset sets the count to 0 and the next bingo is 1にんめ', () => {
+    setDrawn([7, 22, 41, 60, 75])
+    setWinners(2)
+    render(<DrawScreen />)
+    click('さいしょから')
+    click('はい')
+    expect(count()).toBe('0 / 75')
+    expect(winnersBadge()).toBeNull()
+    for (let i = 0; i < 4; i++) {
+      click('ひく')
+      advance(2000)
+    }
+    click('ビンゴ！')
+    expect(screen.getByTestId('winner-no').textContent).toBe('1にんめ！')
+  })
+
+  it('[003/AC6.3] undo keeps the count', () => {
+    setDrawn([7, 22, 41, 60, 75])
+    setWinners(2)
+    render(<DrawScreen />)
+    click('ひとつ もどす')
+    click('はい')
+    expect(winnersBadge()?.textContent).toBe('ビンゴ 2にん')
+    expect(count()).toBe('4 / 75')
+  })
+
+  it('[003/AC9.1] draw, undo and reset are disabled during the celebration', () => {
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('ビンゴ！')
+    for (const name of ['ひく', 'ひとつ もどす', 'さいしょから']) {
+      expect(screen.getByRole('button', { name, hidden: true })).toBeDisabled()
+    }
+  })
+
+  it('[003/AC9.2] drawing works again after the celebration closes', () => {
+    setDrawn([7, 22, 41, 60])
+    render(<DrawScreen />)
+    click('ビンゴ！')
+    click('とじる')
+    click('ひく')
+    advance(2000)
+    expect(count()).toBe('5 / 75')
+  })
+})

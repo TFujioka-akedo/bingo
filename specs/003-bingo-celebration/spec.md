@@ -98,7 +98,7 @@ ticket:
 
 ## タスク
 
-- [ ] T1 「ビンゴ！」のボタンと演出・人数の表示と保存（AC1.1, AC1.2, AC2.1〜AC2.3, AC3.1, AC3.2, AC4.1, AC4.2, AC5.1, AC5.2, AC6.1〜AC6.4, AC9.1, AC9.2, AC1.3（手動）, AC9.3（手動））
+- [x] T1 「ビンゴ！」のボタンと演出・人数の表示と保存（AC1.1, AC1.2, AC2.1〜AC2.3, AC3.1, AC3.2, AC4.1, AC4.2, AC5.1, AC5.2, AC6.1〜AC6.4, AC9.1, AC9.2, AC1.3（手動）, AC9.3（手動））
   - テスト: `src/screens/DrawScreen.test.tsx`・`src/lib/storage.test.tsx`
   - 実装: `src/lib/storage.ts`・`src/screens/DrawScreen.tsx`・`src/text.ts`・`src/index.css`
 - [ ] T2 ファンファーレと「ビンゴー」の読み上げ（AC7.1, AC7.2, AC8.1〜AC8.4, AC7.3（手動））
