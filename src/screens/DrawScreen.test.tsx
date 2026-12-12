@@ -148,3 +148,42 @@ describe('DrawScreen: undo and reset', () => {
     expect(coloured()).toEqual([7, 22, 41])
   })
 })
+
+describe('DrawScreen: share the card', () => {
+  const qrModules = () => {
+    const svg = screen.getByTestId('qr')
+    const size = Number(svg.getAttribute('data-size'))
+    const dark = new Set(
+      [...svg.querySelectorAll('rect[data-module]')].map((r) => `${r.getAttribute('x')},${r.getAttribute('y')}`),
+    )
+    return { size, dark }
+  }
+
+  it('[001/AC9.1] shows a QR code and the card URL, and the QR code encodes that URL', async () => {
+    const QRCode = await import('qrcode')
+    setDrawn([7, 22])
+    render(<DrawScreen />)
+    click('カードを くばる')
+    const url = screen.getByTestId('share-url').textContent ?? ''
+    expect(url).toMatch(/#\/card$/)
+    expect(url).toBe(`${window.location.origin}${window.location.pathname}#/card`)
+
+    const expected = QRCode.create(url, { errorCorrectionLevel: 'M' }).modules
+    const { size, dark } = qrModules()
+    expect(size).toBe(expected.size)
+    for (let y = 0; y < expected.size; y++) {
+      for (let x = 0; x < expected.size; x++) {
+        expect(dark.has(`${x + 4},${y + 4}`)).toBe(Boolean(expected.get(y, x)))
+      }
+    }
+  })
+
+  it('[001/AC9.2] closing returns to the draw screen with the same numbers', () => {
+    setDrawn([7, 22])
+    render(<DrawScreen />)
+    click('カードを くばる')
+    click('とじる')
+    expect(screen.queryByTestId('qr')).toBeNull()
+    expect(count()).toBe('2 / 75')
+  })
+})

@@ -3,16 +3,22 @@ import { LETTERS, TOTAL, letterOf, pickNext } from '../lib/draw'
 import { createRng } from '../lib/rng'
 import { loadDrawn, saveDrawn } from '../lib/storage'
 import { Confirm } from '../components/Confirm'
+import { QrCode } from '../components/QrCode'
 import { text } from '../text'
 
 const ROLL_MS = 2000
 const ROLL_TICK_MS = 80
 const RECENT = 5
 
+export function cardUrl(): string {
+  return `${window.location.origin}${window.location.pathname}#/card`
+}
+
 export function DrawScreen() {
   const [drawn, setDrawn] = useState<number[]>(() => loadDrawn())
   const [rolling, setRolling] = useState<number | null>(null)
   const [asking, setAsking] = useState<'undo' | 'reset' | null>(null)
+  const [sharing, setSharing] = useState(false)
   const pending = useRef<number | null>(null)
   const timers = useRef<{ tick?: ReturnType<typeof setInterval>; done?: ReturnType<typeof setTimeout> }>({})
 
@@ -124,7 +130,26 @@ export function DrawScreen() {
         <button type="button" className="danger" onClick={() => setAsking('reset')} disabled={isRolling || drawn.length === 0}>
           {text.reset}
         </button>
+        <span className="spacer" />
+        <button type="button" className="primary" onClick={() => setSharing(true)}>
+          {text.share}
+        </button>
       </nav>
+
+      {sharing && (
+        <div className="overlay share" role="dialog" aria-modal="true" aria-label={text.share}>
+          <div className="share-box">
+            <QrCode value={cardUrl()} label={text.share} />
+            <p className="share-hint">{text.shareHint}</p>
+            <p className="share-url" data-testid="share-url">
+              {cardUrl()}
+            </p>
+            <button type="button" className="primary" onClick={() => setSharing(false)}>
+              {text.close}
+            </button>
+          </div>
+        </div>
+      )}
 
       {asking === 'undo' && (
         <Confirm
