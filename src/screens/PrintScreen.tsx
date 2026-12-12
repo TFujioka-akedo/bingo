@@ -67,7 +67,7 @@ export function PrintScreen() {
             {nos.map((no) => (
               <div className="print-card" data-testid="print-card" key={no}>
                 <p className="print-card-title">
-                  BINGO <span className="print-card-label">{text.cardNo}</span>{' '}
+                  {text.printCardTitle} <span className="print-card-label">{text.cardNo}</span>{' '}
                   <strong data-testid="print-card-no">{no}</strong>
                 </p>
                 <CardGrid cells={generateCard(no)} open={NONE} className="paper" />

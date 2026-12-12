@@ -22,15 +22,15 @@ describe('CheckScreen', () => {
     expect(cellTexts()).toEqual(asText(card))
     expect(openCells()).toEqual([0, 1, 2, 3, 4, 12])
     expect(screen.getByText('ビンゴ です')).toBeInTheDocument()
-    expect(screen.getByTestId('bingo-count')).toHaveTextContent('1')
+    expect(screen.getByTestId('bingo-count')).toHaveTextContent(/^1$/)
   })
 
   it('[001/AC16.2] says not yet with 0 reach and 0 bingo when nothing is drawn', () => {
     render(<CheckScreen />)
     enter('12345')
     expect(screen.getByText('まだ ビンゴ では ありません')).toBeInTheDocument()
-    expect(screen.getByTestId('reach-count')).toHaveTextContent('0')
-    expect(screen.getByTestId('bingo-count')).toHaveTextContent('0')
+    expect(screen.getByTestId('reach-count')).toHaveTextContent(/^0$/)
+    expect(screen.getByTestId('bingo-count')).toHaveTextContent(/^0$/)
   })
 
   it('[001/AC16.3] shows the same 25 cells as paper card number 3', () => {

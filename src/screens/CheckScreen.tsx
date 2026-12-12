@@ -56,9 +56,12 @@ export function CheckScreen() {
         <section className="check-result">
           <p className="check-verdict">{result.bingo > 0 ? text.checkBingo : text.checkNotYet}</p>
           <p className="check-counts">
-            {text.reachCount} <strong data-testid="reach-count">{result.reach}</strong>
-            {'　'}
-            {text.bingoCount} <strong data-testid="bingo-count">{result.bingo}</strong>
+            <span>
+              {text.reachCount} <strong data-testid="reach-count">{result.reach}</strong>
+            </span>
+            <span>
+              {text.bingoCount} <strong data-testid="bingo-count">{result.bingo}</strong>
+            </span>
           </p>
           <p className="check-no">
             {text.cardNo} {cardNo}

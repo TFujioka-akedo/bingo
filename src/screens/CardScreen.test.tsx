@@ -61,7 +61,7 @@ describe('CardScreen', () => {
     setCard(12345, [0, 1, 2, 3])
     render(<CardScreen />)
     expect(screen.getByText('リーチ！')).toBeInTheDocument()
-    expect(screen.getByTestId('reach-count')).toHaveTextContent('1')
+    expect(screen.getByTestId('reach-count')).toHaveTextContent(/^1$/)
   })
 
   it('[001/AC13.2] shows bingo and 1 after opening the last cell of the row', () => {
@@ -69,11 +69,11 @@ describe('CardScreen', () => {
     render(<CardScreen />)
     press(4)
     expect(screen.getByTestId('bingo-celebration')).toHaveTextContent('ビンゴ！')
-    expect(screen.getByTestId('bingo-count')).toHaveTextContent('1')
+    expect(screen.getByTestId('bingo-count')).toHaveTextContent(/^1$/)
     // After closing the celebration the count and the card number stay on screen.
     click('とじる')
     expect(screen.queryByTestId('bingo-celebration')).toBeNull()
-    expect(screen.getByTestId('bingo-count')).toHaveTextContent('1')
+    expect(screen.getByTestId('bingo-count')).toHaveTextContent(/^1$/)
     expect(cardNo()).toBe(12345)
   })
 
@@ -81,7 +81,7 @@ describe('CardScreen', () => {
     setCard(12345, [10, 11, 13])
     render(<CardScreen />)
     expect(screen.getByText('リーチ！')).toBeInTheDocument()
-    expect(screen.getByTestId('reach-count')).toHaveTextContent('1')
+    expect(screen.getByTestId('reach-count')).toHaveTextContent(/^1$/)
   })
 
   it('[001/AC13.4] shows bingo for the diagonal from top left to bottom right', () => {
@@ -107,6 +107,16 @@ describe('CardScreen', () => {
     expect(cardNo()).not.toBe(12345)
     expect(openCells()).toEqual([12])
     expect(JSON.parse(localStorage.getItem('bingo.card')!).cardNo).toBe(cardNo())
+  })
+
+  it('[001/AC14.1] gives a different number even when the random number repeats the old one', () => {
+    setCard(12345, [0])
+    render(<CardScreen />)
+    vi.spyOn(Math, 'random').mockReturnValue((2345 + 0.5) / 90000) // would give 12345 again
+    click('あたらしい カードに する')
+    click('はい')
+    expect(cardNo()).not.toBe(12345)
+    expect(openCells()).toEqual([12])
   })
 
   it('[001/AC14.2] new card then no keeps the card and the open cells', () => {
