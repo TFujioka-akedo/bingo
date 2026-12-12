@@ -142,6 +142,12 @@ export function DrawScreen() {
         <button type="button" aria-pressed={voice} className={voice ? 'toggle on' : 'toggle'} onClick={() => setVoice((v) => !v)}>
           {text.voice} <span aria-hidden="true">{voice ? text.voiceOn : text.voiceOff}</span>
         </button>
+        <a className="nav" href="#/check">
+          {text.toCheck}
+        </a>
+        <a className="nav" href="#/print">
+          {text.toPrint}
+        </a>
         <span className="spacer" />
         <button type="button" className="primary" onClick={() => setSharing(true)}>
           {text.share}
