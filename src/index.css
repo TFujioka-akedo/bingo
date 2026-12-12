@@ -117,3 +117,17 @@ input {
   .ball { font-size: 30vh; }
   .stage { min-height: 50vh; }
 }
+
+/* ---------- Dialog ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 10;
+  display: grid; place-items: center; padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+}
+.dialog {
+  background: #fff; border-radius: 20px; padding: 24px; max-width: 520px; width: 100%;
+  display: flex; flex-direction: column; gap: 20px; align-items: center; text-align: center;
+}
+.dialog-message { font-size: 24px; font-weight: 700; margin: 0; line-height: 1.5; }
+.dialog-buttons { display: flex; gap: 12px; width: 100%; }
+.dialog-buttons button { flex: 1; font-size: 24px; }

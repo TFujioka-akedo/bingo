@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { LETTERS, TOTAL, letterOf, pickNext } from '../lib/draw'
 import { createRng } from '../lib/rng'
 import { loadDrawn, saveDrawn } from '../lib/storage'
+import { Confirm } from '../components/Confirm'
 import { text } from '../text'
 
 const ROLL_MS = 2000
@@ -11,6 +12,7 @@ const RECENT = 5
 export function DrawScreen() {
   const [drawn, setDrawn] = useState<number[]>(() => loadDrawn())
   const [rolling, setRolling] = useState<number | null>(null)
+  const [asking, setAsking] = useState<'undo' | 'reset' | null>(null)
   const pending = useRef<number | null>(null)
   const timers = useRef<{ tick?: ReturnType<typeof setInterval>; done?: ReturnType<typeof setTimeout> }>({})
 
@@ -114,6 +116,36 @@ export function DrawScreen() {
           ))}
         </div>
       </aside>
+
+      <nav className="tools">
+        <button type="button" onClick={() => setAsking('undo')} disabled={isRolling || drawn.length === 0}>
+          {text.undo}
+        </button>
+        <button type="button" className="danger" onClick={() => setAsking('reset')} disabled={isRolling || drawn.length === 0}>
+          {text.reset}
+        </button>
+      </nav>
+
+      {asking === 'undo' && (
+        <Confirm
+          message={text.undoConfirm}
+          onYes={() => {
+            setDrawn((d) => d.slice(0, -1))
+            setAsking(null)
+          }}
+          onNo={() => setAsking(null)}
+        />
+      )}
+      {asking === 'reset' && (
+        <Confirm
+          message={text.resetConfirm}
+          onYes={() => {
+            setDrawn([])
+            setAsking(null)
+          }}
+          onNo={() => setAsking(null)}
+        />
+      )}
     </main>
   )
 }

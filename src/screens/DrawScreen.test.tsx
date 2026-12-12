@@ -103,3 +103,48 @@ describe('DrawScreen: draw', () => {
     expect(number()).toBe('41')
   })
 })
+
+describe('DrawScreen: undo and reset', () => {
+  it('[001/AC5.1] undo then yes removes the last number', () => {
+    setDrawn([7, 22])
+    render(<DrawScreen />)
+    click('ひとつ もどす')
+    click('はい')
+    expect(count()).toBe('1 / 75')
+    expect(coloured()).toEqual([7])
+    expect(letter()).toBe('B')
+    expect(number()).toBe('7')
+  })
+
+  it('[001/AC5.2] undo then no keeps everything', () => {
+    setDrawn([7, 22])
+    render(<DrawScreen />)
+    click('ひとつ もどす')
+    click('いいえ')
+    expect(count()).toBe('2 / 75')
+    expect(screen.queryByRole('button', { name: 'はい' })).toBeNull()
+  })
+
+  it('[001/AC5.3] undo is disabled when nothing is drawn', () => {
+    render(<DrawScreen />)
+    expect(screen.getByRole('button', { name: 'ひとつ もどす' })).toBeDisabled()
+  })
+
+  it('[001/AC6.1] reset then yes clears all numbers', () => {
+    setDrawn([7, 22, 41])
+    render(<DrawScreen />)
+    click('さいしょから')
+    click('はい')
+    expect(count()).toBe('0 / 75')
+    expect(coloured()).toEqual([])
+  })
+
+  it('[001/AC6.2] reset then no keeps all numbers', () => {
+    setDrawn([7, 22, 41])
+    render(<DrawScreen />)
+    click('さいしょから')
+    click('いいえ')
+    expect(count()).toBe('3 / 75')
+    expect(coloured()).toEqual([7, 22, 41])
+  })
+})
