@@ -132,7 +132,7 @@ ticket:
 - [x] T6 README の当日の使い方に、タイトルの変え方と「おと」の入切を足す
   - テスト: なし
   - 実装: `README.md`
-- [ ] T7 `/spec-check` を通す
+- [x] T7 `/spec-check` を通す
 
 ## 手動確認の記録
 
