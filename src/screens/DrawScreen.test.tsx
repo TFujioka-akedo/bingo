@@ -386,6 +386,18 @@ describe('DrawScreen: sound', () => {
     expect(speak).toHaveBeenCalledWith('なな')
   })
 
+  it('does not read the old number after undo within 0.8 seconds', () => {
+    const speak = vi.spyOn(speech.speaker, 'speak').mockImplementation(() => {})
+    render(<DrawScreen />)
+    click('こえで よむ')
+    click('ひく')
+    advance(2000)
+    click('ひとつ もどす')
+    click('はい')
+    advance(1000)
+    expect(speak).not.toHaveBeenCalled()
+  })
+
   it('[002/AC10.2] reads at once when sound is off', () => {
     const speak = vi.spyOn(speech.speaker, 'speak').mockImplementation(() => {})
     fixRandomTo(7)

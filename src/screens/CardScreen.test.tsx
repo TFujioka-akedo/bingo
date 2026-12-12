@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { CardScreen } from './CardScreen'
 import { generateCard } from '../lib/card'
 import { click } from '../test/helpers'
@@ -150,6 +150,16 @@ describe('CardScreen', () => {
       render(<CardScreen />)
       expect(cardTitle()).toBe(TITLE)
       expect({ no: cardNo(), cells: cellNumbers() }).toEqual(before)
+    })
+
+    it('switches to a new title when a new QR code opens in the same tab', () => {
+      openWith('A')
+      render(<CardScreen />)
+      act(() => {
+        openWith('B')
+        window.dispatchEvent(new HashChangeEvent('hashchange'))
+      })
+      expect(cardTitle()).toBe('B')
     })
 
     it('[002/AC5.4] shows ビンゴたいかい on a phone that never got a title', () => {

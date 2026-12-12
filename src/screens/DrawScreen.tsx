@@ -95,6 +95,7 @@ export function DrawScreen() {
     const n = pickNext(drawn)
     if (n === null) return
     pending.current = n
+    clearTimeout(voiceTimer.current)
     if (soundRef.current) {
       rollPlaying.current = true
       sound.startRoll()
@@ -268,6 +269,7 @@ export function DrawScreen() {
         <Confirm
           message={text.undoConfirm}
           onYes={() => {
+            clearTimeout(voiceTimer.current)
             setDrawn((d) => d.slice(0, -1))
             setAsking(null)
           }}
@@ -278,6 +280,7 @@ export function DrawScreen() {
         <Confirm
           message={text.resetConfirm}
           onYes={() => {
+            clearTimeout(voiceTimer.current)
             setDrawn([])
             setAsking(null)
           }}

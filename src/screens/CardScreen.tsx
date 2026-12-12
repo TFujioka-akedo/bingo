@@ -34,7 +34,19 @@ function initialTitle(): string {
 }
 
 export function CardScreen() {
-  const [title] = useState(initialTitle)
+  const [title, setTitle] = useState(initialTitle)
+  // A new QR code opened in the same tab only changes the hash, so pick up its title too.
+  useEffect(() => {
+    const onHash = () => {
+      const t = titleFromHash(window.location.hash)
+      if (t) {
+        saveCardTitle(t)
+        setTitle(t)
+      }
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
   const [card, setCard] = useState<SavedCard>(() => loadCard() ?? newCard())
   const [asking, setAsking] = useState(false)
   const [celebrate, setCelebrate] = useState(false)
