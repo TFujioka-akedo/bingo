@@ -1,0 +1,213 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { DrawScreen } from './DrawScreen'
+import * as speech from '../lib/speech'
+import { advance, click, fixRandomTo, range, setDrawn } from '../test/helpers'
+
+const count = () => screen.getByTestId('drawn-count').textContent
+const letter = () => screen.getByTestId('current-letter').textContent
+const number = () => screen.getByTestId('current-number').textContent
+const recent = () => screen.getAllByTestId('recent-item').map((el) => el.textContent)
+const coloured = () =>
+  range(1, 75).filter((n) => screen.getByTestId(`board-${n}`).getAttribute('data-drawn') === 'true')
+
+beforeEach(() => {
+  vi.useFakeTimers()
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('DrawScreen: draw', () => {
+  it('[001/AC1.1] shows B and 7 and 1 / 75 after drawing with random fixed to 7', () => {
+    fixRandomTo(7)
+    render(<DrawScreen />)
+    click('ひく')
+    advance(2000)
+    expect(letter()).toBe('B')
+    expect(number()).toBe('7')
+    expect(count()).toBe('1 / 75')
+  })
+
+  it('[001/AC1.2] draws 75 when 1..74 are already drawn', () => {
+    setDrawn(range(1, 74))
+    render(<DrawScreen />)
+    click('ひく')
+    advance(2000)
+    expect(letter()).toBe('O')
+    expect(number()).toBe('75')
+    expect(count()).toBe('75 / 75')
+  })
+
+  it('[001/AC2.1] pressing again during the animation shows the result at once without drawing twice', () => {
+    fixRandomTo(7)
+    render(<DrawScreen />)
+    click('ひく')
+    advance(1000)
+    expect(count()).toBe('0 / 75')
+    click('ひく')
+    expect(count()).toBe('1 / 75')
+    expect(number()).toBe('7')
+    advance(3000)
+    expect(count()).toBe('1 / 75')
+  })
+
+  it('[001/AC2.2] keeps 0 / 75 until 2 seconds have passed', () => {
+    render(<DrawScreen />)
+    click('ひく')
+    advance(1999)
+    expect(count()).toBe('0 / 75')
+    advance(1)
+    expect(count()).toBe('1 / 75')
+  })
+
+  it('[001/AC3.1] colours drawn numbers and lists the recent ones newest first', () => {
+    setDrawn([7, 22, 41])
+    render(<DrawScreen />)
+    expect(coloured()).toEqual([7, 22, 41])
+    expect(count()).toBe('3 / 75')
+    expect(recent()).toEqual(['41', '22', '7'])
+  })
+
+  it('[001/AC3.2] shows only the last 5 numbers', () => {
+    setDrawn([7, 22, 41, 60, 75, 3])
+    render(<DrawScreen />)
+    expect(recent()).toEqual(['3', '75', '60', '41', '22'])
+  })
+
+  it('[001/AC4.1] disables draw and says all are drawn', () => {
+    setDrawn(range(1, 75))
+    render(<DrawScreen />)
+    expect(screen.getByRole('button', { name: 'ひく' })).toBeDisabled()
+    expect(screen.getByText('ぜんぶ でました')).toBeInTheDocument()
+  })
+
+  it('[001/AC7.1] restores the drawn numbers and their order after reloading', () => {
+    fixRandomTo(7)
+    const first = render(<DrawScreen />)
+    // Draw 7, 22, 41 in this order through the UI.
+    click('ひく')
+    advance(2000)
+    vi.spyOn(Math, 'random').mockReturnValue((21 - 0.5) / 74) // 22 is index 20 of the remaining 74
+    click('ひく')
+    advance(2000)
+    vi.spyOn(Math, 'random').mockReturnValue((39 - 0.5) / 73) // 41 is index 38 of the remaining 73
+    click('ひく')
+    advance(2000)
+    expect(recent()).toEqual(['41', '22', '7'])
+    first.unmount()
+
+    render(<DrawScreen />)
+    expect(count()).toBe('3 / 75')
+    expect(recent()).toEqual(['41', '22', '7'])
+    expect(letter()).toBe('N')
+    expect(number()).toBe('41')
+  })
+})
+
+describe('DrawScreen: undo and reset', () => {
+  it('[001/AC5.1] undo then yes removes the last number', () => {
+    setDrawn([7, 22])
+    render(<DrawScreen />)
+    click('ひとつ もどす')
+    click('はい')
+    expect(count()).toBe('1 / 75')
+    expect(coloured()).toEqual([7])
+    expect(letter()).toBe('B')
+    expect(number()).toBe('7')
+  })
+
+  it('[001/AC5.2] undo then no keeps everything', () => {
+    setDrawn([7, 22])
+    render(<DrawScreen />)
+    click('ひとつ もどす')
+    click('いいえ')
+    expect(count()).toBe('2 / 75')
+    expect(screen.queryByRole('button', { name: 'はい' })).toBeNull()
+  })
+
+  it('[001/AC5.3] undo is disabled when nothing is drawn', () => {
+    render(<DrawScreen />)
+    expect(screen.getByRole('button', { name: 'ひとつ もどす' })).toBeDisabled()
+  })
+
+  it('[001/AC6.1] reset then yes clears all numbers', () => {
+    setDrawn([7, 22, 41])
+    render(<DrawScreen />)
+    click('さいしょから')
+    click('はい')
+    expect(count()).toBe('0 / 75')
+    expect(coloured()).toEqual([])
+  })
+
+  it('[001/AC6.2] reset then no keeps all numbers', () => {
+    setDrawn([7, 22, 41])
+    render(<DrawScreen />)
+    click('さいしょから')
+    click('いいえ')
+    expect(count()).toBe('3 / 75')
+    expect(coloured()).toEqual([7, 22, 41])
+  })
+})
+
+describe('DrawScreen: share the card', () => {
+  const qrModules = () => {
+    const svg = screen.getByTestId('qr')
+    const size = Number(svg.getAttribute('data-size'))
+    const dark = new Set(
+      [...svg.querySelectorAll('rect[data-module]')].map((r) => `${r.getAttribute('x')},${r.getAttribute('y')}`),
+    )
+    return { size, dark }
+  }
+
+  it('[001/AC9.1] shows a QR code and the card URL, and the QR code encodes that URL', async () => {
+    const QRCode = await import('qrcode')
+    setDrawn([7, 22])
+    render(<DrawScreen />)
+    click('カードを くばる')
+    const url = screen.getByTestId('share-url').textContent ?? ''
+    expect(url).toMatch(/#\/card$/)
+    expect(url).toBe(`${window.location.origin}${window.location.pathname}#/card`)
+
+    const expected = QRCode.create(url, { errorCorrectionLevel: 'M' }).modules
+    const { size, dark } = qrModules()
+    expect(size).toBe(expected.size)
+    for (let y = 0; y < expected.size; y++) {
+      for (let x = 0; x < expected.size; x++) {
+        expect(dark.has(`${x + 4},${y + 4}`)).toBe(Boolean(expected.get(y, x)))
+      }
+    }
+  })
+
+  it('[001/AC9.2] closing returns to the draw screen with the same numbers', () => {
+    setDrawn([7, 22])
+    render(<DrawScreen />)
+    click('カードを くばる')
+    click('とじる')
+    expect(screen.queryByTestId('qr')).toBeNull()
+    expect(count()).toBe('2 / 75')
+  })
+})
+
+describe('DrawScreen: voice', () => {
+  it('[001/AC8.1] reads "ビーの なな" once when voice is on and 7 is drawn', () => {
+    const speak = vi.spyOn(speech.speaker, 'speak').mockImplementation(() => {})
+    fixRandomTo(7)
+    render(<DrawScreen />)
+    click('こえで よむ')
+    expect(screen.getByRole('button', { name: 'こえで よむ' })).toHaveAttribute('aria-pressed', 'true')
+    click('ひく')
+    advance(2000)
+    expect(speak).toHaveBeenCalledTimes(1)
+    expect(speak).toHaveBeenCalledWith('ビーの なな')
+  })
+
+  it('[001/AC8.2] does not read when the screen was just opened', () => {
+    const speak = vi.spyOn(speech.speaker, 'speak').mockImplementation(() => {})
+    render(<DrawScreen />)
+    expect(screen.getByRole('button', { name: 'こえで よむ' })).toHaveAttribute('aria-pressed', 'false')
+    click('ひく')
+    advance(2000)
+    expect(speak).not.toHaveBeenCalled()
+  })
+})

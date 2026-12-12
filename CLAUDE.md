@@ -36,7 +36,18 @@ spec駆動で進める（決まりは `.claude/rules/spec-driven.md`）。プロ
 
 ## コマンド
 
-実装で決まったら、ここと `.claude/skills/verify/SKILL.md` に同じものを書く（`npm run lint` / `npm run typecheck` / `npm test` / `npm run build` を想定）。
+変えるときは、ここと `.claude/skills/verify/SKILL.md` を同じにする。
+
+```bash
+npm ci                 # 依存を入れる（Node 22）
+npm run dev            # http://localhost:5173/bingo/
+npm run lint           # ESLint
+npm run typecheck      # tsc -b --noEmit
+npm test               # Vitest（jsdom）
+npm run build          # tsc -b && vite build → dist/
+npm run preview        # dist/ を http://localhost:4173/bingo/ で出す（当日の予備。--host でLANに出す）
+python3 .claude/spec/spec-trace.py --spec 001 --strict   # 受け入れ条件とテストの対応
+```
 
 ## git
 
