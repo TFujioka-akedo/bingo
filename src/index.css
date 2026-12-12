@@ -71,7 +71,7 @@ input {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  min-height: 60vh;
+  min-height: 50vh;
 }
 .ball {
   display: flex;
@@ -79,7 +79,7 @@ input {
   justify-content: center;
   gap: 0.15em;
   /* R1: the letter and number take at least 40% of the screen height */
-  font-size: min(50vh, 25vw);
+  font-size: min(44vh, 25vw);
   line-height: 1;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
@@ -101,12 +101,12 @@ input {
   border-radius: 999px; background: var(--primary); color: #fff; font-size: 24px; font-weight: 800;
 }
 .recent li:first-child { background: var(--accent); }
-.board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-.board-col { display: grid; gap: 4px; }
+.board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.board-col { display: grid; gap: 3px; }
 .board-head { text-align: center; font-weight: 900; font-size: 24px; color: var(--accent); }
 .board-cell {
-  text-align: center; padding: 2px 0; border-radius: 8px; background: #fff;
-  border: 1px solid var(--cell-border); font-size: clamp(14px, 2.4vh, 22px); font-variant-numeric: tabular-nums;
+  text-align: center; padding: 1px 0; border-radius: 8px; background: #fff;
+  border: 1px solid var(--cell-border); font-size: clamp(13px, 2.2vh, 22px); font-variant-numeric: tabular-nums;
 }
 .board-cell[data-drawn='true'] { background: var(--drawn); color: var(--drawn-fg); border-color: var(--drawn); font-weight: 800; }
 .tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -247,9 +247,11 @@ input {
 
 /* ---------- Title (spec 002) ---------- */
 .draw-title { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.draw-title h1 { margin: 0; font-size: clamp(24px, 4.5vh, 44px); color: var(--primary); overflow-wrap: anywhere; }
+.draw-title h1 { margin: 0; font-size: clamp(22px, 4vh, 40px); color: var(--primary); overflow-wrap: anywhere; }
 .draw-title button.small { min-height: 56px; font-size: 16px; padding: 4px 14px; }
 .title-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 20px; }
 .title-form input { width: min(24em, 70vw); }
 .card-title { margin: 0 0 4px; font-size: 22px; font-weight: 800; color: var(--primary); overflow-wrap: anywhere; }
 .share-url { font-size: 14px; }
+.draw-title .spacer { flex: 1; }
+.draw-links { display: flex; gap: 4px; flex-wrap: wrap; }
