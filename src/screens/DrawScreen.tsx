@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { LETTERS, TOTAL, letterOf, pickNext } from '../lib/draw'
 import { createRng } from '../lib/rng'
-import { loadDrawn, saveDrawn } from '../lib/storage'
+import { loadDrawn, loadTitle, saveDrawn, saveTitle } from '../lib/storage'
+import { limitTitle, normalizeTitle } from '../lib/title'
 import { Confirm } from '../components/Confirm'
 import { QrCode } from '../components/QrCode'
 import { speaker, speechText } from '../lib/speech'
@@ -20,6 +21,8 @@ export function DrawScreen() {
   const [rolling, setRolling] = useState<number | null>(null)
   const [asking, setAsking] = useState<'undo' | 'reset' | null>(null)
   const [sharing, setSharing] = useState(false)
+  const [title, setTitle] = useState(() => loadTitle())
+  const [titleDraft, setTitleDraft] = useState<string | null>(null)
   // R8: voice starts off every time the screen opens (not saved).
   const [voice, setVoice] = useState(false)
   const voiceRef = useRef(voice)
@@ -72,8 +75,45 @@ export function DrawScreen() {
   const drawnSet = new Set(drawn)
   const recent = drawn.slice(-RECENT).reverse()
 
+  const shownTitle = title || text.titleDefault
+
+  const decideTitle = (e: FormEvent) => {
+    e.preventDefault()
+    const next = normalizeTitle(titleDraft ?? '')
+    setTitle(next)
+    saveTitle(next)
+    setTitleDraft(null)
+  }
+
   return (
     <main className="draw">
+      <header className="draw-title">
+        {titleDraft === null ? (
+          <>
+            <h1 data-testid="title">{shownTitle}</h1>
+            <button type="button" className="small" onClick={() => setTitleDraft(title)}>
+              {text.editTitle}
+            </button>
+          </>
+        ) : (
+          <form className="title-form" onSubmit={decideTitle}>
+            <label htmlFor="title-input">{text.titleLabel}</label>
+            <input
+              id="title-input"
+              autoFocus
+              autoComplete="off"
+              value={titleDraft}
+              onChange={(e) => setTitleDraft(limitTitle(e.target.value))}
+            />
+            <button type="submit" className="primary">
+              {text.decide}
+            </button>
+            <button type="button" onClick={() => setTitleDraft(null)}>
+              {text.cancel}
+            </button>
+          </form>
+        )}
+      </header>
       <section className="stage" aria-live="polite">
         {shown === null ? (
           <p className="waiting">{text.waiting}</p>

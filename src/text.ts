@@ -5,6 +5,13 @@ export const text = {
   no: 'いいえ',
   close: 'とじる',
 
+  // Title (spec 002)
+  titleDefault: 'ビンゴたいかい',
+  editTitle: 'なまえを かえる',
+  titleLabel: 'なまえ',
+  decide: 'きめる',
+  cancel: 'やめる',
+
   // Draw screen
   draw: 'ひく',
   allDrawn: 'ぜんぶ でました',

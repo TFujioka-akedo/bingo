@@ -52,3 +52,41 @@ export function loadCard(): SavedCard | null {
 export function saveCard(card: SavedCard) {
   write(CARD_KEY, card)
 }
+
+// ---- Keys added in spec 002. The keys above keep their shape. ----
+const TITLE_KEY = 'bingo.title'
+const CARD_TITLE_KEY = 'bingo.cardTitle'
+const SOUND_KEY = 'bingo.sound'
+
+function readTitle(key: string): string {
+  const data = read(key) as { title?: unknown } | null
+  return typeof data?.title === 'string' ? data.title : ''
+}
+
+/** Title set by the host. Empty string means "not set". */
+export function loadTitle(): string {
+  return readTitle(TITLE_KEY)
+}
+
+export function saveTitle(title: string) {
+  write(TITLE_KEY, { title })
+}
+
+/** Title the phone received through the card URL. Empty string means "never received". */
+export function loadCardTitle(): string {
+  return readTitle(CARD_TITLE_KEY)
+}
+
+export function saveCardTitle(title: string) {
+  write(CARD_TITLE_KEY, { title })
+}
+
+/** Sound starts on (spec 002 R9). */
+export function loadSound(): boolean {
+  const data = read(SOUND_KEY) as { on?: unknown } | null
+  return typeof data?.on === 'boolean' ? data.on : true
+}
+
+export function saveSound(on: boolean) {
+  write(SOUND_KEY, { on })
+}

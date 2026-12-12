@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { DrawScreen } from './DrawScreen'
 import * as speech from '../lib/speech'
 import { advance, click, fixRandomTo, range, setDrawn } from '../test/helpers'
@@ -210,5 +210,80 @@ describe('DrawScreen: voice', () => {
     click('ひく')
     advance(2000)
     expect(speak).not.toHaveBeenCalled()
+  })
+})
+
+describe('DrawScreen: title', () => {
+  const title = () => screen.getByTestId('title').textContent
+  const setTitle = (t: string) => localStorage.setItem('bingo.title', JSON.stringify({ title: t }))
+  const typeTitle = (value: string) => fireEvent.change(screen.getByLabelText('なまえ'), { target: { value } })
+
+  it('[002/AC2.1] shows ビンゴたいかい at the top on first open', () => {
+    render(<DrawScreen />)
+    expect(title()).toBe('ビンゴたいかい')
+  })
+
+  it('[002/AC3.1] changes the title', () => {
+    render(<DrawScreen />)
+    click('なまえを かえる')
+    typeTitle('アクシオ クリスマス ビンゴ')
+    click('きめる')
+    expect(title()).toBe('アクシオ クリスマス ビンゴ')
+    expect(screen.queryByLabelText('なまえ')).toBeNull()
+  })
+
+  it('[002/AC3.2] an empty title goes back to ビンゴたいかい', () => {
+    setTitle('アクシオ クリスマス ビンゴ')
+    render(<DrawScreen />)
+    click('なまえを かえる')
+    typeTitle('')
+    click('きめる')
+    expect(title()).toBe('ビンゴたいかい')
+  })
+
+  it('[002/AC3.3] cancel keeps the title', () => {
+    setTitle('アクシオ クリスマス ビンゴ')
+    render(<DrawScreen />)
+    click('なまえを かえる')
+    typeTitle('べつの なまえ')
+    click('やめる')
+    expect(title()).toBe('アクシオ クリスマス ビンゴ')
+  })
+
+  it('[002/AC3.4] keeps only 30 characters', () => {
+    render(<DrawScreen />)
+    click('なまえを かえる')
+    typeTitle('あ'.repeat(31))
+    expect(screen.getByLabelText('なまえ')).toHaveValue('あ'.repeat(30))
+    click('きめる')
+    expect(title()).toBe('あ'.repeat(30))
+  })
+
+  it('[002/AC3.5] trims spaces and keeps kanji, numbers and emoji', () => {
+    render(<DrawScreen />)
+    click('なまえを かえる')
+    typeTitle('　理事会 ビンゴ 2026🎄　')
+    click('きめる')
+    expect(title()).toBe('理事会 ビンゴ 2026🎄')
+  })
+
+  it('[002/AC4.1] keeps the title and the numbers after reloading', () => {
+    setTitle('アクシオ クリスマス ビンゴ')
+    setDrawn([7, 22])
+    const first = render(<DrawScreen />)
+    first.unmount()
+    render(<DrawScreen />)
+    expect(title()).toBe('アクシオ クリスマス ビンゴ')
+    expect(count()).toBe('2 / 75')
+  })
+
+  it('[002/AC4.2] reset clears numbers but keeps the title', () => {
+    setTitle('アクシオ クリスマス ビンゴ')
+    setDrawn([7, 22])
+    render(<DrawScreen />)
+    click('さいしょから')
+    click('はい')
+    expect(count()).toBe('0 / 75')
+    expect(title()).toBe('アクシオ クリスマス ビンゴ')
   })
 })
