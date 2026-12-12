@@ -1,7 +1,7 @@
 ---
 id: "001"
 title: "ビンゴ大会（抽選の画面・スマホのカード・紙のカード）"
-status: approved       # draft → approved → building → done / dropped
+status: building       # draft → approved → building → done / dropped
 size: L                # M: この1枚で完結 / L: design.md と tasks.md を持つ
 created: 2026-12-12
 approved: 2026-12-12
