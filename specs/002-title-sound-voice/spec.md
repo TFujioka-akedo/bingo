@@ -123,7 +123,7 @@ ticket:
 - [x] T3 QRコードとカードの画面のタイトル（AC5.1〜AC5.4, AC6.1, AC6.2, AC5.5（手動））
   - テスト: `DrawScreen.test.tsx`（001 の AC9.1 も直す）・`CardScreen.test.tsx`・`App.test.tsx`
   - 実装: `App.tsx`・`DrawScreen.tsx`・`CardScreen.tsx`
-- [ ] T4 紙のカードのタイトル（AC7.1）
+- [x] T4 紙のカードのタイトル（AC7.1）
   - テスト: `PrintScreen.test.tsx`
   - 実装: `PrintScreen.tsx`
 - [ ] T5 ドラムロールと決まった音・「おと」の入切・読み上げの遅れ（AC8.1, AC8.2, AC9.1〜AC9.3, AC10.1, AC10.2, AC11.1, AC11.2, AC8.3（手動））

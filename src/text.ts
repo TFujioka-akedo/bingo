@@ -56,6 +56,5 @@ export const text = {
   printTitle: 'かみの カードを いんさつ',
   printLabel: 'なんまい？',
   printButton: 'いんさつ する',
-  printCardTitle: 'BINGO',
   printInvalid: '1から 200の あいだで いれてください',
 } as const

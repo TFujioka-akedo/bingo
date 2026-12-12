@@ -215,8 +215,9 @@ input {
   padding: 12px; background: #fff; border: 1px dashed var(--cell-border);
 }
 .print-card { border: 2px solid #000; border-radius: 8px; padding: 8px; }
-.print-card-title { margin: 0 0 6px; font-size: 16px; text-align: left; }
-.print-card-title strong { font-size: 20px; }
+.print-card-title { margin: 0; font-size: 18px; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
+.print-card-meta { margin: 2px 0 6px; font-size: 14px; text-align: right; }
+.print-card-meta strong { font-size: 18px; }
 .card-grid.paper { gap: 0; border: 2px solid #000; }
 .card-grid.paper .card-head { color: #000; font-size: 20px; border-bottom: 2px solid #000; }
 .card-grid.paper .card-cell { border-radius: 0; border: 1px solid #000; font-size: 22px; background: #fff; color: #000; }
@@ -236,8 +237,9 @@ input {
   .print-page:last-child { break-after: auto; page-break-after: auto; }
   .print-card { break-inside: avoid; display: flex; flex-direction: column; justify-content: center; }
   .card-grid.paper .card-cell { font-size: 26pt; }
-  .print-card-title { font-size: 12pt; }
-  .print-card-title strong { font-size: 16pt; }
+  .print-card-title { font-size: 15pt; }
+  .print-card-meta { font-size: 11pt; }
+  .print-card-meta strong { font-size: 14pt; }
 }
 .toggle span { margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: #e5e7eb; color: var(--fg); font-size: 16px; }
 .toggle.on span { background: #2a9d8f; color: #fff; }

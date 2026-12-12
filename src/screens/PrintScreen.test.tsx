@@ -51,4 +51,18 @@ describe('PrintScreen', () => {
     click('たしかめる')
     expect(cellsOf(check.container)).toEqual(paperCells)
   })
+
+  it('[002/AC7.1] shows the title and the card number on each of 8 cards', () => {
+    vi.spyOn(window, 'print').mockImplementation(() => {})
+    localStorage.setItem('bingo.title', JSON.stringify({ title: 'アクシオ クリスマス ビンゴ' }))
+    render(<PrintScreen />)
+    setCount('8')
+    click('いんさつ する')
+    const cards = screen.getAllByTestId('print-card')
+    expect(cards).toHaveLength(8)
+    cards.forEach((card, i) => {
+      expect(within(card).getByTestId('print-card-title')).toHaveTextContent(/^アクシオ クリスマス ビンゴ$/)
+      expect(within(card).getByTestId('print-card-no')).toHaveTextContent(new RegExp(`^${i + 1}$`))
+    })
+  })
 })
