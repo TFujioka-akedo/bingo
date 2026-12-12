@@ -1,7 +1,4 @@
-// Spoken text such as "ビーの なな" (R8). Uses the browser's built-in speech; nothing is sent anywhere.
-import { letterOf, type Letter } from './draw'
-
-const LETTER_READING: Record<Letter, string> = { B: 'ビー', I: 'アイ', N: 'エヌ', G: 'ジー', O: 'オー' }
+// Spoken text for a drawn number, number only (spec 002 R1). Uses the browser's built-in speech.
 const DIGITS = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう']
 
 function numberReading(n: number): string {
@@ -11,8 +8,9 @@ function numberReading(n: number): string {
   return `${tens === 1 ? '' : DIGITS[tens]}じゅう${DIGITS[ones]}`
 }
 
+/** Number only, always よん / なな / きゅう (never し / しち / く). */
 export function speechText(n: number): string {
-  return `${LETTER_READING[letterOf(n)]}の ${numberReading(n)}`
+  return numberReading(n)
 }
 
 export const speaker = {

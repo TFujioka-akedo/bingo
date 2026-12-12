@@ -5,6 +5,13 @@ export const text = {
   no: 'いいえ',
   close: 'とじる',
 
+  // Title (spec 002)
+  titleDefault: 'ビンゴたいかい',
+  editTitle: 'なまえを かえる',
+  titleLabel: 'なまえ',
+  decide: 'きめる',
+  cancel: 'やめる',
+
   // Draw screen
   draw: 'ひく',
   allDrawn: 'ぜんぶ でました',
@@ -12,6 +19,7 @@ export const text = {
   undoConfirm: 'さいごに でた すうじを ひとつ もどしますか？',
   reset: 'さいしょから',
   resetConfirm: 'でた すうじを ぜんぶ けして、さいしょから はじめますか？',
+  sound: 'おと',
   voice: 'こえで よむ',
   voiceOn: 'オン',
   voiceOff: 'オフ',
@@ -49,6 +57,5 @@ export const text = {
   printTitle: 'かみの カードを いんさつ',
   printLabel: 'なんまい？',
   printButton: 'いんさつ する',
-  printCardTitle: 'BINGO',
   printInvalid: '1から 200の あいだで いれてください',
 } as const

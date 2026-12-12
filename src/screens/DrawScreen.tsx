@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { LETTERS, TOTAL, letterOf, pickNext } from '../lib/draw'
 import { createRng } from '../lib/rng'
-import { loadDrawn, saveDrawn } from '../lib/storage'
+import { loadDrawn, loadSound, loadTitle, saveDrawn, saveSound, saveTitle } from '../lib/storage'
+import { sound } from '../lib/sound'
+import { limitTitle, normalizeTitle } from '../lib/title'
 import { Confirm } from '../components/Confirm'
 import { QrCode } from '../components/QrCode'
 import { speaker, speechText } from '../lib/speech'
@@ -10,9 +12,12 @@ import { text } from '../text'
 const ROLL_MS = 2000
 const ROLL_TICK_MS = 80
 const RECENT = 5
+/** Reading starts this long after the hit sound when sound is on (spec 002 R10). */
+const VOICE_AFTER_HIT_MS = 800
 
-export function cardUrl(): string {
-  return `${window.location.origin}${window.location.pathname}#/card`
+/** URL of the phone card screen, carrying the current title (spec 002 R5). */
+export function cardUrl(title: string): string {
+  return `${window.location.origin}${window.location.pathname}#/card?t=${encodeURIComponent(title)}`
 }
 
 export function DrawScreen() {
@@ -20,12 +25,23 @@ export function DrawScreen() {
   const [rolling, setRolling] = useState<number | null>(null)
   const [asking, setAsking] = useState<'undo' | 'reset' | null>(null)
   const [sharing, setSharing] = useState(false)
+  const [title, setTitle] = useState(() => loadTitle())
+  const [titleDraft, setTitleDraft] = useState<string | null>(null)
   // R8: voice starts off every time the screen opens (not saved).
   const [voice, setVoice] = useState(false)
   const voiceRef = useRef(voice)
   useEffect(() => {
     voiceRef.current = voice
   }, [voice])
+  const [soundOn, setSoundOn] = useState(() => loadSound())
+  const soundRef = useRef(soundOn)
+  useEffect(() => {
+    soundRef.current = soundOn
+    saveSound(soundOn)
+  }, [soundOn])
+  // True while a drum roll is playing, so it is always stopped exactly once.
+  const rollPlaying = useRef(false)
+  const voiceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const pending = useRef<number | null>(null)
   const timers = useRef<{ tick?: ReturnType<typeof setInterval>; done?: ReturnType<typeof setTimeout> }>({})
 
@@ -38,7 +54,17 @@ export function DrawScreen() {
     clearTimeout(timers.current.done)
     timers.current = {}
   }
-  useEffect(() => stopTimers, [])
+  useEffect(
+    () => () => {
+      stopTimers()
+      clearTimeout(voiceTimer.current)
+      if (rollPlaying.current) {
+        rollPlaying.current = false
+        sound.stopRoll()
+      }
+    },
+    [],
+  )
 
   const finish = useCallback(() => {
     stopTimers()
@@ -47,7 +73,18 @@ export function DrawScreen() {
     setRolling(null)
     if (n === null) return
     setDrawn((d) => (d.includes(n) ? d : [...d, n]))
-    if (voiceRef.current) speaker.speak(speechText(n))
+    const withSound = soundRef.current
+    if (rollPlaying.current) {
+      rollPlaying.current = false
+      sound.stopRoll()
+    }
+    if (withSound) sound.hit()
+    if (voiceRef.current) {
+      const say = () => speaker.speak(speechText(n))
+      clearTimeout(voiceTimer.current)
+      if (withSound) voiceTimer.current = setTimeout(say, VOICE_AFTER_HIT_MS)
+      else say()
+    }
   }, [])
 
   const onDraw = () => {
@@ -58,6 +95,11 @@ export function DrawScreen() {
     const n = pickNext(drawn)
     if (n === null) return
     pending.current = n
+    clearTimeout(voiceTimer.current)
+    if (soundRef.current) {
+      rollPlaying.current = true
+      sound.startRoll()
+    }
     // A separate generator for the visual effect so it does not affect the real draw.
     const visual = createRng(Date.now())
     const randomFace = () => 1 + Math.floor(visual() * TOTAL)
@@ -72,8 +114,54 @@ export function DrawScreen() {
   const drawnSet = new Set(drawn)
   const recent = drawn.slice(-RECENT).reverse()
 
+  const shownTitle = title || text.titleDefault
+
+  const decideTitle = (e: FormEvent) => {
+    e.preventDefault()
+    const next = normalizeTitle(titleDraft ?? '')
+    setTitle(next)
+    saveTitle(next)
+    setTitleDraft(null)
+  }
+
   return (
     <main className="draw">
+      <header className="draw-title">
+        {titleDraft === null ? (
+          <>
+            <h1 data-testid="title">{shownTitle}</h1>
+            <button type="button" className="small" onClick={() => setTitleDraft(title)}>
+              {text.editTitle}
+            </button>
+          </>
+        ) : (
+          <form className="title-form" onSubmit={decideTitle}>
+            <label htmlFor="title-input">{text.titleLabel}</label>
+            <input
+              id="title-input"
+              autoFocus
+              autoComplete="off"
+              value={titleDraft}
+              onChange={(e) => setTitleDraft(limitTitle(e.target.value))}
+            />
+            <button type="submit" className="primary">
+              {text.decide}
+            </button>
+            <button type="button" onClick={() => setTitleDraft(null)}>
+              {text.cancel}
+            </button>
+          </form>
+        )}
+        <span className="spacer" />
+        <nav className="draw-links">
+          <a className="nav" href="#/check">
+            {text.toCheck}
+          </a>
+          <a className="nav" href="#/print">
+            {text.toPrint}
+          </a>
+        </nav>
+      </header>
       <section className="stage" aria-live="polite">
         {shown === null ? (
           <p className="waiting">{text.waiting}</p>
@@ -139,15 +227,23 @@ export function DrawScreen() {
         <button type="button" className="danger" onClick={() => setAsking('reset')} disabled={isRolling || drawn.length === 0}>
           {text.reset}
         </button>
+        <button
+          type="button"
+          aria-pressed={soundOn}
+          className={soundOn ? 'toggle on' : 'toggle'}
+          onClick={() => {
+            if (soundOn && rollPlaying.current) {
+              rollPlaying.current = false
+              sound.stopRoll()
+            }
+            setSoundOn(!soundOn)
+          }}
+        >
+          {text.sound} <span aria-hidden="true">{soundOn ? text.voiceOn : text.voiceOff}</span>
+        </button>
         <button type="button" aria-pressed={voice} className={voice ? 'toggle on' : 'toggle'} onClick={() => setVoice((v) => !v)}>
           {text.voice} <span aria-hidden="true">{voice ? text.voiceOn : text.voiceOff}</span>
         </button>
-        <a className="nav" href="#/check">
-          {text.toCheck}
-        </a>
-        <a className="nav" href="#/print">
-          {text.toPrint}
-        </a>
         <span className="spacer" />
         <button type="button" className="primary" onClick={() => setSharing(true)}>
           {text.share}
@@ -157,10 +253,10 @@ export function DrawScreen() {
       {sharing && (
         <div className="overlay share" role="dialog" aria-modal="true" aria-label={text.share}>
           <div className="share-box">
-            <QrCode value={cardUrl()} label={text.share} />
+            <QrCode value={cardUrl(shownTitle)} label={text.share} />
             <p className="share-hint">{text.shareHint}</p>
             <p className="share-url" data-testid="share-url">
-              {cardUrl()}
+              {cardUrl(shownTitle)}
             </p>
             <button type="button" className="primary" onClick={() => setSharing(false)}>
               {text.close}
@@ -173,6 +269,7 @@ export function DrawScreen() {
         <Confirm
           message={text.undoConfirm}
           onYes={() => {
+            clearTimeout(voiceTimer.current)
             setDrawn((d) => d.slice(0, -1))
             setAsking(null)
           }}
@@ -183,6 +280,7 @@ export function DrawScreen() {
         <Confirm
           message={text.resetConfirm}
           onYes={() => {
+            clearTimeout(voiceTimer.current)
             setDrawn([])
             setAsking(null)
           }}

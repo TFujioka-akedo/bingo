@@ -4,7 +4,8 @@ import { Confetti } from '../components/Confetti'
 import { Confirm } from '../components/Confirm'
 import { generateCard, randomCardNo } from '../lib/card'
 import { countLines } from '../lib/lines'
-import { loadCard, saveCard, type SavedCard } from '../lib/storage'
+import { loadCard, loadCardTitle, saveCard, saveCardTitle, type SavedCard } from '../lib/storage'
+import { normalizeTitle } from '../lib/title'
 import { text } from '../text'
 
 function newCard(except?: number): SavedCard {
@@ -15,7 +16,37 @@ function newCard(except?: number): SavedCard {
   return { cardNo, marked: [] }
 }
 
+/** Title from `#/card?t=...`, or null when the URL has none. */
+function titleFromHash(hash: string): string | null {
+  const query = hash.split('?')[1]
+  if (query === undefined) return null
+  const t = new URLSearchParams(query).get('t')
+  return t === null ? null : normalizeTitle(t)
+}
+
+function initialTitle(): string {
+  const fromUrl = titleFromHash(window.location.hash)
+  if (fromUrl) {
+    saveCardTitle(fromUrl)
+    return fromUrl
+  }
+  return loadCardTitle()
+}
+
 export function CardScreen() {
+  const [title, setTitle] = useState(initialTitle)
+  // A new QR code opened in the same tab only changes the hash, so pick up its title too.
+  useEffect(() => {
+    const onHash = () => {
+      const t = titleFromHash(window.location.hash)
+      if (t) {
+        saveCardTitle(t)
+        setTitle(t)
+      }
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
   const [card, setCard] = useState<SavedCard>(() => loadCard() ?? newCard())
   const [asking, setAsking] = useState(false)
   const [celebrate, setCelebrate] = useState(false)
@@ -39,6 +70,9 @@ export function CardScreen() {
   return (
     <main className="card-screen">
       <header className="card-top">
+        <p className="card-title" data-testid="card-title">
+          {title || text.titleDefault}
+        </p>
         <span className="label">{text.cardNo}</span>
         <strong className="card-no" data-testid="card-no">
           {card.cardNo}

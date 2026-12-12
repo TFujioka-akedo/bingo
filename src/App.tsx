@@ -7,7 +7,7 @@ import { PrintScreen } from './screens/PrintScreen'
 export type Route = 'draw' | 'card' | 'print' | 'check'
 
 export function routeFromHash(hash: string): Route {
-  switch (hash.replace(/^#/, '').replace(/\/+$/, '')) {
+  switch (hash.replace(/^#/, '').split('?')[0]!.replace(/\/+$/, '')) {
     case '/card':
       return 'card'
     case '/print':
