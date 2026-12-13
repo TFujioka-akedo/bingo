@@ -67,4 +67,15 @@ describe('sound', () => {
       'oscillator', 'oscillator', 'oscillator', 'source',
     ])
   })
+
+  it('plays the fanfare as rising notes with Web Audio, and nothing without it', () => {
+    const calls: Call[] = []
+    vi.stubGlobal('AudioContext', fakeAudioContext(calls))
+    sound.fanfare()
+    expect(calls.filter((c) => c.node === 'oscillator' && c.method === 'start').length).toBeGreaterThanOrEqual(4)
+    resetSoundForTest()
+    vi.stubGlobal('AudioContext', undefined)
+    vi.stubGlobal('webkitAudioContext', undefined)
+    expect(() => sound.fanfare()).not.toThrow()
+  })
 })

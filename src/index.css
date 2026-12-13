@@ -255,3 +255,16 @@ input {
 .share-url { font-size: 14px; }
 .draw-title .spacer { flex: 1; }
 .draw-links { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* ---------- Bingo celebration on the draw screen (spec 003) ---------- */
+.bingo-button { background: #ffd166; border-color: #e09f3e; color: #7a3e00; font-size: 24px; }
+.winners {
+  margin: 0; align-self: center; padding: 6px 14px; border-radius: 999px;
+  background: #ffd166; color: #7a3e00; font-size: 24px; font-weight: 900;
+}
+.celebration-title.big { font-size: min(16vw, 28vh); white-space: nowrap; }
+[data-testid="draw-celebration"] { background: rgba(29, 53, 87, 0.94); }
+.celebration-winner { margin: 0; font-size: min(10vw, 12vh); font-weight: 900; color: #fff; }
+[data-testid="draw-celebration"] .dialog-buttons { width: auto; }
+[data-testid="draw-celebration"] .dialog-buttons button { min-width: 180px; }
+[data-testid="draw-celebration"] .dialog-buttons .primary { background: #ffd166; border-color: #ffd166; color: #7a3e00; }

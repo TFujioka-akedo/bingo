@@ -12,6 +12,14 @@ export const text = {
   decide: 'きめる',
   cancel: 'やめる',
 
+  // Bingo celebration (spec 003)
+  bingoButton: 'ビンゴ！',
+  bingoCelebration: 'ビンゴー！',
+  bingoSpeech: 'ビンゴー',
+  winnerNo: (n: number) => `${n}にんめ！`,
+  winners: (n: number) => `ビンゴ ${n}にん`,
+  mistake: 'まちがえた',
+
   // Draw screen
   draw: 'ひく',
   allDrawn: 'ぜんぶ でました',

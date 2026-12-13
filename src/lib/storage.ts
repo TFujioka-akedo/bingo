@@ -90,3 +90,16 @@ export function loadSound(): boolean {
 export function saveSound(on: boolean) {
   write(SOUND_KEY, { on })
 }
+
+// ---- Key added in spec 003. ----
+const WINNERS_KEY = 'bingo.winners'
+
+/** How many bingo winners the host has announced. Missing or broken data means 0. */
+export function loadWinners(): number {
+  const data = read(WINNERS_KEY) as { count?: unknown } | null
+  return isInt(data?.count, 0, 9999) ? data.count : 0
+}
+
+export function saveWinners(count: number) {
+  write(WINNERS_KEY, { count })
+}

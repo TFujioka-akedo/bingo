@@ -39,3 +39,19 @@ describe('saved state from the released version', () => {
     expect(JSON.parse(localStorage.getItem('bingo.card')!)).toEqual({ cardNo: 12345, marked: [0, 3, 24] })
   })
 })
+
+describe('saved state from the version before spec 003', () => {
+  it('[003/AC6.4] keeps numbers, title and sound, and shows no bingo count', () => {
+    localStorage.setItem('bingo.draw', '{"drawn":[7,22,41,60,75]}')
+    localStorage.setItem('bingo.title', '{"title":"アクシオ クリスマス ビンゴ"}')
+    localStorage.setItem('bingo.sound', '{"on":false}')
+    render(<DrawScreen />)
+    expect(screen.getByTestId('drawn-count').textContent).toBe('5 / 75')
+    expect(screen.getByTestId('title').textContent).toBe('アクシオ クリスマス ビンゴ')
+    expect(screen.getByRole('button', { name: 'おと' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByTestId('winners')).toBeNull()
+    expect(localStorage.getItem('bingo.draw')).toBe('{"drawn":[7,22,41,60,75]}')
+    expect(localStorage.getItem('bingo.title')).toBe('{"title":"アクシオ クリスマス ビンゴ"}')
+    expect(localStorage.getItem('bingo.sound')).toBe('{"on":false}')
+  })
+})
