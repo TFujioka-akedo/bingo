@@ -104,7 +104,7 @@ ticket:
 - [x] T2 ファンファーレと「ビンゴー」の読み上げ（AC7.1, AC7.2, AC8.1〜AC8.4, AC7.3（手動））
   - テスト: `src/screens/DrawScreen.test.tsx`・`src/lib/sound.test.ts`
   - 実装: `src/lib/sound.ts`・`DrawScreen.tsx`
-- [ ] T3 README の当日の使い方に「ビンゴ！」のボタンと「まちがえた」を足す
+- [x] T3 README の当日の使い方に「ビンゴ！」のボタンと「まちがえた」を足す
   - テスト: なし
   - 実装: `README.md`
 - [ ] T4 `/spec-check` を通す
