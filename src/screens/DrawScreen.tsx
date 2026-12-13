@@ -142,6 +142,7 @@ export function DrawScreen() {
 
   const onBingo = () => {
     if (!canBingo) return
+    clearTimeout(voiceTimer.current) // do not read the last number over the celebration
     changeWinners(winners + 1)
     setCelebrating(true)
     stopCelebrationTimers()
@@ -312,7 +313,13 @@ export function DrawScreen() {
       )}
 
       {celebrating && (
-        <div className="overlay celebration" role="dialog" aria-modal="true" data-testid="draw-celebration">
+        <div
+          className="overlay celebration"
+          role="dialog"
+          aria-modal="true"
+          aria-label={text.bingoCelebration}
+          data-testid="draw-celebration"
+        >
           <Confetti />
           <div className="celebration-box">
             <p className="celebration-title big">{text.bingoCelebration}</p>

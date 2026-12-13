@@ -637,6 +637,22 @@ describe('DrawScreen: bingo fanfare and voice', () => {
     expect(speak).not.toHaveBeenCalled()
   })
 
+  it('stops a pending number reading when ビンゴ！ is pressed', () => {
+    const speak = spySpeak()
+    spyFanfare()
+    vi.spyOn(sound, 'hit').mockImplementation(() => {})
+    setDrawn([7, 22, 41])
+    render(<DrawScreen />)
+    click('こえで よむ')
+    click('ひく')
+    advance(2000) // number is shown; its reading would start 0.8s later
+    click('ビンゴ！')
+    advance(800)
+    expect(speak).not.toHaveBeenCalled()
+    advance(700)
+    expect(speak.mock.calls).toEqual([['ビンゴー']])
+  })
+
   it('[003/AC8.4] does not read when voice is off', () => {
     spyFanfare()
     const speak = spySpeak()
