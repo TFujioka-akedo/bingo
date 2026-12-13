@@ -190,6 +190,11 @@ export function DrawScreen() {
             </button>
           </form>
         )}
+        {winners > 0 && (
+          <p className="winners" data-testid="winners">
+            {text.winners(winners)}
+          </p>
+        )}
         <span className="spacer" />
         <nav className="draw-links">
           <a className="nav" href="#/check">
@@ -227,11 +232,6 @@ export function DrawScreen() {
               {drawn.length} / {TOTAL}
             </strong>
           </p>
-          {winners > 0 && (
-            <p className="winners" data-testid="winners">
-              {text.winners(winners)}
-            </p>
-          )}
           <div className="recent">
             <span className="label">{text.recent}</span>
             <ol>
@@ -315,7 +315,7 @@ export function DrawScreen() {
         <div className="overlay celebration" role="dialog" aria-modal="true" data-testid="draw-celebration">
           <Confetti />
           <div className="celebration-box">
-            <p className="celebration-title draw">{text.bingoCelebration}</p>
+            <p className="celebration-title big">{text.bingoCelebration}</p>
             <p className="celebration-winner" data-testid="winner-no">
               {text.winnerNo(winners)}
             </p>
